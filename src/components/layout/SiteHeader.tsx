@@ -35,7 +35,8 @@ const SCROLL_DELTA_PX = 10;
 
 /**
  * Fixed header + spacer (altura medida) — pill nav desktop, drawer móvil; sin blur en barra.
- * Scroll abajo oculta la barra; scroll arriba la revela. Con menú móvil abierto no se oculta.
+ * Scroll abajo oculta solo la fila del logo/nav; la franja ticker debajo permanece visible en todas las rutas marketing.
+ * Scroll arriba revela de nuevo la barra. Con menú móvil abierto no se oculta.
  * Overlay en `#marketing-mobile-menu-host`; navbar usable (logo, idioma, hamburguesa).
  */
 export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
@@ -46,8 +47,6 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const lastScrollY = useRef(0);
   const [headerSpacerPx, setHeaderSpacerPx] = useState(0);
   const [navHiddenByScroll, setNavHiddenByScroll] = useState(false);
-
-  const isHome = pathname === "/";
 
   useLayoutEffect(() => {
     const el = chromeStackRef.current;
@@ -61,7 +60,7 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     const ro = new ResizeObserver(() => measure());
     ro.observe(el);
     return () => ro.disconnect();
-  }, [pathname, isHome, navHiddenByScroll, mobileOpen]);
+  }, [pathname, navHiddenByScroll, mobileOpen]);
 
   useEffect(() => {
     lastScrollY.current = window.scrollY;
@@ -276,11 +275,6 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     <>
       <div className="shrink-0" style={{ height: headerSpacerPx }} aria-hidden />
       <div ref={chromeStackRef} className="fixed top-0 left-0 right-0 z-50 flex flex-col">
-        {isHome ? (
-          <div className="relative z-[30] w-full shrink-0">
-            <HomeStickyTickerBar />
-          </div>
-        ) : null}
         <div
           className={`border-b border-brand-border/70 bg-brand-bg/90 shadow-[0_4px_20px_-10px_rgba(47,46,46,0.09)] transition-transform duration-300 ease-out motion-reduce:transition-none ${navRowSlideClass}`}
         >
@@ -425,6 +419,9 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
           </button>
         </div>
           </div>
+        </div>
+        <div className="relative z-[25] w-full shrink-0">
+          <HomeStickyTickerBar />
         </div>
       </div>
       {mobileOverlayRoot ? createPortal(mobileNavPanel, mobileOverlayRoot) : null}

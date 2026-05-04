@@ -28,7 +28,7 @@ function Chevron({ direction }: { direction: "prev" | "next" }) {
 }
 
 /**
- * Franja en la parte superior del inicio: alterna dos CTAs (~10 s) con flechas para sugerir más mensajes.
+ * Franja bajo el navbar en todo el sitio marketing: alterna dos CTAs (~10 s) con flechas; permanece visible al ocultarse la barra de navegación al hacer scroll.
  */
 export function HomeStickyTickerBar() {
   const { homeCopy: copy, locale } = useLiveSite();
