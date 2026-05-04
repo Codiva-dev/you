@@ -57,6 +57,48 @@ body {
   }
 }
 
+@keyframes home-ticker-marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.home-ticker-track {
+  animation: home-ticker-marquee 32s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-ticker-track {
+    animation: none;
+  }
+}
+
+/** Timeline «Nosotros» — entrada al entrar en viewport */
+.about-milestone {
+  opacity: 0;
+  transform: translateY(1.1rem) scale(0.99);
+  filter: blur(2px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.55s ease-out;
+}
+
+.about-milestone.about-milestone--inview {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .about-milestone {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+}
+
 ::selection {
   background-color: rgba(26, 30, 97, 0.2);
   color: var(--foreground);

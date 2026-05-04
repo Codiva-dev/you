@@ -10,6 +10,7 @@ import { iconClasses } from "@/components/icons/SocialIcons";
 import { LangSwitcher, LangSwitcherFallback } from "@/components/layout/LangSwitcher";
 import { MARKETING_MOBILE_MENU_HOST_ID } from "@/constants/marketing-mobile-menu-host";
 import { MARKETING_SOCIAL_LINKS } from "@/constants/marketing-social";
+import { HomeStickyTickerBar } from "@/components/home/HomeStickyTickerBar";
 import { homePath, type NavItem } from "@/i18n/home";
 import type { Locale } from "@/i18n/types";
 import { canonicalHrefFromNavString, firstHashFragment } from "@/lib/browser-url";
@@ -41,13 +42,15 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileOverlayRoot, setMobileOverlayRoot] = useState<HTMLElement | null>(null);
-  const headerRef = useRef<HTMLElement>(null);
+  const chromeStackRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
   const [headerSpacerPx, setHeaderSpacerPx] = useState(0);
   const [navHiddenByScroll, setNavHiddenByScroll] = useState(false);
 
+  const isHome = pathname === "/";
+
   useLayoutEffect(() => {
-    const el = headerRef.current;
+    const el = chromeStackRef.current;
     if (!el) return;
     const measure = () => setHeaderSpacerPx(el.offsetHeight);
     measure();
@@ -58,7 +61,7 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     const ro = new ResizeObserver(() => measure());
     ro.observe(el);
     return () => ro.disconnect();
-  }, []);
+  }, [pathname, isHome, navHiddenByScroll, mobileOpen]);
 
   useEffect(() => {
     lastScrollY.current = window.scrollY;
@@ -264,19 +267,19 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     </div>
   );
 
-  const navSlideClass =
+  const navRowSlideClass =
     navHiddenByScroll && !mobileOpen
-      ? "-translate-y-full pointer-events-none motion-reduce:transform-none motion-reduce:pointer-events-auto"
-      : "translate-y-0";
+      ? "pointer-events-none absolute inset-x-0 top-0 z-[2] -translate-y-full motion-reduce:transform-none motion-reduce:pointer-events-auto"
+      : "relative z-[2]";
 
   return (
     <>
       <div className="shrink-0" style={{ height: headerSpacerPx }} aria-hidden />
-      <header
-        ref={headerRef}
-        className={`fixed top-0 left-0 right-0 z-50 border-b border-brand-border/70 bg-brand-bg/90 shadow-[0_4px_20px_-10px_rgba(47,46,46,0.09)] transition-transform duration-300 ease-out motion-reduce:transition-none ${navSlideClass}`}
-      >
-      <div className="relative mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-1 sm:px-5 lg:gap-5 lg:px-6 xl:max-w-5xl">
+      <div ref={chromeStackRef} className="fixed top-0 left-0 right-0 z-50 flex flex-col">
+        <div
+          className={`border-b border-brand-border/70 bg-brand-bg/90 shadow-[0_4px_20px_-10px_rgba(47,46,46,0.09)] transition-transform duration-300 ease-out motion-reduce:transition-none ${navRowSlideClass}`}
+        >
+          <div className="relative mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-1 sm:px-5 lg:gap-5 lg:px-6 xl:max-w-5xl">
         <Link
           href={homePath(locale)}
           className="group flex shrink-0 items-center font-semibold tracking-tight text-brand-text"
@@ -416,9 +419,14 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
             />
           </button>
         </div>
+          </div>
+        </div>
+        {isHome ? (
+          <div className="relative z-[1] w-full shrink-0">
+            <HomeStickyTickerBar />
+          </div>
+        ) : null}
       </div>
-
-      </header>
       {mobileOverlayRoot ? createPortal(mobileNavPanel, mobileOverlayRoot) : null}
     </>
   );

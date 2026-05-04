@@ -7,6 +7,13 @@ export interface NavItem {
   children?: readonly NavItem[];
 }
 
+/** Hitos de la historia en «Nosotros» (timeline visual). */
+export interface AboutHistoryMilestone {
+  year: string;
+  headline: string;
+  detail: string;
+}
+
 /** UI copy dictionary for the full home experience. */
 export interface HomeCopy {
   hero: {
@@ -28,12 +35,12 @@ export interface HomeCopy {
     tagline: string;
     intro: readonly string[];
     historyTitle: string;
-    history: readonly string[];
+    /** Párrafo bajo el título de historia (contexto antes del timeline). */
+    historyIntro: string;
+    historyMilestones: readonly AboutHistoryMilestone[];
     teamTitle: string;
     clientsTitle: string;
     clientsSubtitle: string;
-    contactTitle: string;
-    contactFormCta: string;
   };
   zones: {
     title: string;
@@ -41,7 +48,6 @@ export interface HomeCopy {
   /** Mapa del catálogo en inicio (debajo del hero). */
   landingMap: {
     title: string;
-    subtitle: string;
   };
   featured: {
     title: string;
@@ -97,7 +103,6 @@ export interface HomeCopy {
     phoneLabel: string;
     copyright: string;
     proposalLinkLabel: string;
-    teamLinkLabel: string;
     termsLinkLabel: string;
     privacyLinkLabel: string;
   };
@@ -148,7 +153,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
   es: {
     hero: {
       announcement:
-        "¿Buscas hospedaje o tu próxima inversión inmobiliaria en México? Da clic aquí",
+        "¿Buscas alojamiento o tu próxima inversión inmobiliaria en México? Haz clic aquí",
       title: "Encuentra el lugar perfecto para ti",
       subtitle: "Servicio profesional inmobiliario con sentido humano",
       primaryCta: "Ver propiedades",
@@ -166,29 +171,48 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       title: "Sobre nosotros",
       tagline: "Redefinir el sector inmobiliario",
       intro: [
-        "Con la experiencia de asesorar y acompañar a nuestros clientes durante los últimos 15 años, en YOU nos hemos empeñado en hacer tu experiencia lo más segura y eficiente posible.",
+        "Con la experiencia de asesorar y acompañar a nuestros clientes durante los últimos 18 años, en YOU nos hemos empeñado en hacer tu experiencia lo más segura y eficiente posible.",
         "Nuestra principal misión: cuidar tu patrimonio y el de los tuyos.",
       ],
       historyTitle: "La historia",
-      history: [
-        "En 2019, con la firme convicción de ofrecer nuestros servicios a más clientes, nace YOU Soluciones Inmobiliarias.",
-        "Con miras puestas en ayudar a quienes nos proporcionan su confianza para vender, rentar o encontrar un nuevo espacio para su hogar, oficina o negocio, en YOU simplificamos procesos y asesoramos a nuestros clientes de forma humana y responsable.",
-        "Nuestro compromiso es ofrecerte los mejores recursos tecnológicos, mercadológicos y legales disponibles para lograr tus objetivos de forma eficiente.",
-        "Somos tu equipo, somos tus aliados, somos YOU.",
+      historyIntro:
+        "Un recorrido breve por lo que nos impulsa: trayectoria, nacimiento de la marca y cómo trabajamos contigo hoy.",
+      historyMilestones: [
+        {
+          year: "Trayectoria",
+          headline: "Raíces en el sector",
+          detail:
+            "Casi dos décadas acompañando operaciones en la Ciudad de México: negociación, análisis y relaciones de confianza que perduran.",
+        },
+        {
+          year: "2019",
+          headline: "Nace YOU Soluciones Inmobiliarias",
+          detail:
+            "Formalizamos un modelo propio para llevar nuestro servicio a más clientes, con procesos claros y un equipo cercano en venta, renta y búsqueda de espacios.",
+        },
+        {
+          year: "Hoy",
+          headline: "Tecnología y rigor",
+          detail:
+            "Tours virtuales, información de mercado y red legal aliada para que cada paso sea transparente y seguro.",
+        },
+        {
+          year: "Compromiso",
+          headline: "Somos tu equipo",
+          detail:
+            "Tu patrimonio y el de los tuyos van primero: asesoría humana y responsable — somos tus aliados, somos YOU.",
+        },
       ],
       teamTitle: "Nuestro equipo",
       clientsTitle: "Clientes",
       clientsSubtitle: "Estamos para acompañarte; agenda una llamada o contáctanos cuando lo necesites.",
-      contactTitle: "Contacto",
-      contactFormCta: "Ir al formulario de contacto",
     },
     zones: {
       title:
         "Encuentra el inmueble que estás buscando en las zonas de mayor plusvalía de la ciudad.",
     },
     landingMap: {
-      title: "Portafolio en el mapa",
-      subtitle: "Ubicaciones aproximadas de inmuebles activos en CDMX. Explora el catálogo para filtrar y ver detalle.",
+      title: "Nuestras propiedades",
     },
     featured: {
       title: "Propiedades destacadas",
@@ -240,7 +264,6 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       phoneLabel: "Tel.",
       copyright: "Todos los derechos reservados.",
       proposalLinkLabel: "Nuestra propuesta",
-      teamLinkLabel: "Nuestro equipo",
       termsLinkLabel: "Términos y condiciones",
       privacyLinkLabel: "Aviso de privacidad",
     },
@@ -248,7 +271,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
   en: {
     hero: {
       announcement:
-        "Looking for a home or your next real estate investment in Mexico? Click here",
+        "Looking for accommodation or your next real estate investment in Mexico? Click here",
       title: "Find the perfect spot for YOU",
       subtitle: "Professional real estate service with a human approach",
       primaryCta: "View properties",
@@ -266,29 +289,48 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       title: "About us",
       tagline: "Redefining real estate",
       intro: [
-        "Drawing on more than 15 years advising and guiding clients, at YOU we strive to make your experience as safe and efficient as possible.",
+        "Drawing on more than 18 years advising and guiding clients, at YOU we strive to make your experience as safe and efficient as possible.",
         "Our core mission: protecting your assets and those of your family.",
       ],
       historyTitle: "Our story",
-      history: [
-        "In 2019, with a firm commitment to serve more clients, YOU Soluciones Inmobiliarias was born.",
-        "Focused on helping everyone who trusts us to sell, lease, or find a new space for home, office, or business, we simplify processes and advise with a human, responsible approach.",
-        "We commit to bringing you the best technological, market, and legal resources available to achieve your goals efficiently.",
-        "We are your team, we are your allies, we are YOU.",
+      historyIntro:
+        "A quick look at what drives us: our path, how the YOU brand took shape, and how we work with you today.",
+      historyMilestones: [
+        {
+          year: "Foundation",
+          headline: "Deep roots in real estate",
+          detail:
+            "Nearly two decades supporting transactions in Mexico City: negotiation, diligence, and relationships built to last.",
+        },
+        {
+          year: "2019",
+          headline: "YOU Soluciones Inmobiliarias is born",
+          detail:
+            "We shaped our own model to serve more clients with clearer processes and a close-knit team for sales, leases, and finding the right space.",
+        },
+        {
+          year: "Today",
+          headline: "Technology and rigor",
+          detail:
+            "Virtual tours, market insight, and trusted legal partners so every step stays transparent and secure.",
+        },
+        {
+          year: "Promise",
+          headline: "We are your team",
+          detail:
+            "Your assets and your family come first — human, accountable guidance. We are your allies, we are YOU.",
+        },
       ],
       teamTitle: "Our team",
       clientsTitle: "Clients",
       clientsSubtitle: "We are here to guide you — schedule a call or write to us anytime.",
-      contactTitle: "Contact",
-      contactFormCta: "Go to contact form",
     },
     zones: {
       title:
         "Find the property you are looking for in the highest-value areas of the city.",
     },
     landingMap: {
-      title: "Portfolio on the map",
-      subtitle: "Approximate locations of active listings in Mexico City. Open the catalog to filter and view details.",
+      title: "Our properties",
     },
     featured: {
       title: "Featured properties",
@@ -339,7 +381,6 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       phoneLabel: "Phone",
       copyright: "All rights reserved.",
       proposalLinkLabel: "Our proposal",
-      teamLinkLabel: "Our team",
       termsLinkLabel: "Terms & conditions",
       privacyLinkLabel: "Privacy notice",
     },

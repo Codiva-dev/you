@@ -29,7 +29,7 @@ export const SECTION_EDIT_META: Record<string, { title: string; fields: SectionF
       { section: "about", key: "tagline", label: "Tagline" },
       { section: "about", key: "intro", label: "Introducción (una línea = un párrafo)", lines: true },
       { section: "about", key: "historyTitle", label: "Título historia" },
-      { section: "about", key: "history", label: "Historia (una línea = un párrafo)", lines: true },
+      { section: "about", key: "historyIntro", label: "Intro historia (bajo el título)", multiline: true },
       { section: "about", key: "teamTitle", label: "Título equipo" },
       { section: "about", key: "clientsTitle", label: "Título clientes" },
       { section: "about", key: "clientsSubtitle", label: "Subtítulo clientes", multiline: true },
@@ -41,10 +41,7 @@ export const SECTION_EDIT_META: Record<string, { title: string; fields: SectionF
   },
   landingMap: {
     title: "Mapa en inicio",
-    fields: [
-      { section: "landingMap", key: "title", label: "Título del bloque mapa" },
-      { section: "landingMap", key: "subtitle", label: "Subtítulo", multiline: true },
-    ],
+    fields: [{ section: "landingMap", key: "title", label: "Título del bloque mapa" }],
   },
   builder: {
     title: "Constructora (/construcción)",
@@ -108,7 +105,6 @@ export const SECTION_EDIT_META: Record<string, { title: string; fields: SectionF
       { section: "footer", key: "phoneLabel", label: "Etiqueta teléfono (solo texto de etiqueta)" },
       { section: "footer", key: "copyright", label: "Copyright" },
       { section: "footer", key: "proposalLinkLabel", label: "Enlace · Nuestra propuesta" },
-      { section: "footer", key: "teamLinkLabel", label: "Enlace · Nuestro equipo" },
       { section: "footer", key: "termsLinkLabel", label: "Enlace · Términos" },
       { section: "footer", key: "privacyLinkLabel", label: "Enlace · Privacidad" },
     ],

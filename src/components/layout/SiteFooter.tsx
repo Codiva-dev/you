@@ -69,9 +69,6 @@ export function SiteFooter({ locale, navItems, footerCopy, contact }: SiteFooter
             <Link href={proposalHref} className={FOOTER_ASIDE_LINK}>
               {footerCopy.proposalLinkLabel}
             </Link>
-            <Link href={`/equipo${q}`} className={FOOTER_ASIDE_LINK}>
-              {footerCopy.teamLinkLabel}
-            </Link>
             <Link href={`/terminos${q}`} className={FOOTER_ASIDE_LINK}>
               {footerCopy.termsLinkLabel}
             </Link>

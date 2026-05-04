@@ -1,32 +1,76 @@
 "use client";
 
-import Image from "next/image";
-import Link from "next/link";
+import { useEffect, useRef } from "react";
 
 import { withYouWordmark } from "@/components/brand/you-wordmark";
 import { useSiteContentEditOptional } from "@/components/admin/site-content-edit-provider";
 import { EditableSection } from "@/components/admin/editable-section";
-import type { ClientLogo } from "@/lib/site-content/types";
-import { mergeClientLogosFromFile } from "@/lib/site-content/merge-public";
+import { TeamMemberFlipCard } from "@/components/home/TeamMemberFlipCard";
 import { useLiveSite } from "@/components/layout/MarketingPageFrame";
+import type { TeamMember } from "@/data/team";
+import type { AboutHistoryMilestone } from "@/i18n/home";
+import { mergeTeamFromFile } from "@/lib/site-content/merge-public";
 import type { Locale } from "@/i18n/types";
-import { localeQuery } from "@/i18n/home";
 
 interface AboutNarrativeSectionProps {
   locale: Locale;
-  serverClientLogos: readonly ClientLogo[];
+  serverTeam: TeamMember[];
+}
+
+function MilestoneCard({ milestone, staggerIndex }: { milestone: AboutHistoryMilestone; staggerIndex: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (mq.matches) {
+      el.classList.add("about-milestone--inview");
+      return;
+    }
+    const obs = new IntersectionObserver(
+      ([e]) => {
+        if (e.isIntersecting) {
+          el.classList.add("about-milestone--inview");
+          obs.disconnect();
+        }
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  return (
+    <div
+      ref={ref}
+      className="about-milestone group relative"
+      style={{ transitionDelay: `${staggerIndex * 75}ms` }}
+    >
+      <div className="pointer-events-none absolute -inset-x-1 -inset-y-2 rounded-2xl bg-gradient-to-br from-brand-accent/[0.06] via-transparent to-brand-you/[0.05] opacity-0 blur-xl transition-opacity duration-500 group-[.about-milestone--inview]:opacity-100" aria-hidden />
+      <div className="relative flex flex-col gap-5 rounded-2xl border border-brand-border/70 bg-brand-bg/90 p-6 shadow-sm backdrop-blur-[2px] transition-shadow duration-500 group-[.about-milestone--inview]:shadow-md md:flex-row md:items-stretch md:gap-8 md:p-8">
+        <div className="flex shrink-0 flex-row items-baseline gap-3 md:w-40 md:flex-col md:items-start md:gap-1">
+          <span className="font-heading text-2xl font-bold tabular-nums tracking-tight text-brand-you md:text-3xl">
+            {milestone.year}
+          </span>
+          <span className="hidden h-px w-full bg-gradient-to-r from-brand-accent/50 to-transparent md:block" aria-hidden />
+        </div>
+        <div className="min-w-0 flex-1 border-t border-brand-border/50 pt-4 md:border-l md:border-t-0 md:pl-8 md:pt-0">
+          <h3 className="font-heading text-lg font-semibold tracking-tight text-brand-text sm:text-xl">{milestone.headline}</h3>
+          <p className="mt-3 text-sm leading-[1.75] text-brand-muted sm:text-base sm:leading-[1.8]">{withYouWordmark(milestone.detail)}</p>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 /**
- * Página «Nosotros» — layout narrativo: franja manifesto, historia en línea de tiempo, clientes.
+ * Página «Nosotros» — layout narrativo: manifesto, historia, equipo.
  */
-export function AboutNarrativeSection({ locale, serverClientLogos }: AboutNarrativeSectionProps) {
+export function AboutNarrativeSection({ locale, serverTeam }: AboutNarrativeSectionProps) {
   const { homeCopy: copy } = useLiveSite();
   const edit = useSiteContentEditOptional();
-  const adminEditing = !!edit;
-  const clientLogos = edit ? mergeClientLogosFromFile(edit.working) : serverClientLogos;
-  const q = localeQuery(locale);
-  const contactHref = `/contacto${q}`;
+  const team = edit ? mergeTeamFromFile(edit.working) : serverTeam;
   const { about } = copy;
 
   return (
@@ -37,90 +81,60 @@ export function AboutNarrativeSection({ locale, serverClientLogos }: AboutNarrat
           aria-hidden
         />
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-12 lg:grid-cols-[minmax(0,1fr)_14rem] lg:items-start">
-            <div className="space-y-6">
-              <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-brand-accent-strong">YOU</p>
-              <h1 className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-brand-text sm:text-5xl lg:text-[3.25rem]">
-                {about.title}
-              </h1>
-              <p className="max-w-xl font-heading text-xl font-semibold leading-snug text-brand-accent sm:text-2xl">{about.tagline}</p>
-              <div className="max-w-2xl space-y-4 text-base leading-[1.8] text-brand-muted">
-                {about.intro.map((p) => (
-                  <p key={p}>{withYouWordmark(p)}</p>
-                ))}
-              </div>
+          <div className="max-w-3xl space-y-6">
+            <h1 className="font-heading text-4xl font-semibold leading-[1.08] tracking-tight text-brand-text sm:text-5xl lg:text-[3.25rem]">
+              {about.title}
+            </h1>
+            <p className="max-w-xl font-heading text-xl font-semibold leading-snug text-brand-accent sm:text-2xl">{about.tagline}</p>
+            <div className="max-w-2xl space-y-4 text-base leading-[1.8] text-brand-muted">
+              {about.intro.map((p) => (
+                <p key={p}>{withYouWordmark(p)}</p>
+              ))}
             </div>
-            <aside className="hidden lg:block">
-              <div className="sticky top-28 rounded-sm border border-brand-border/60 bg-brand-surface/60 p-6 text-sm leading-relaxed text-brand-muted shadow-sm">
-                <p className="font-heading text-sm font-semibold text-brand-text">{about.contactTitle}</p>
-                <Link
-                  href={contactHref}
-                  className="mt-4 inline-flex w-full items-center justify-center rounded-sm bg-brand-accent px-4 py-3 text-center text-xs font-bold uppercase tracking-[0.12em] text-brand-white no-underline transition hover:bg-brand-accent-strong"
-                >
-                  {about.contactFormCta}
-                </Link>
-              </div>
-            </aside>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8" aria-labelledby="about-history-heading">
-        <h2 id="about-history-heading" className="font-heading text-2xl font-semibold tracking-tight text-brand-text sm:text-3xl">
-          {about.historyTitle}
-        </h2>
-        <ul className="relative mt-10 space-y-10 border-l-2 border-brand-accent/40 pl-8 sm:pl-10">
-          {about.history.map((paragraph, i) => (
-            <li key={`${i}-${paragraph.slice(0, 24)}`} className="relative">
-              <span
-                className="absolute -left-[calc(0.5rem+5px)] top-1.5 block h-3 w-3 rounded-full border-[3px] border-brand-bg bg-brand-accent"
-                aria-hidden
-              />
-              <p className="text-base leading-[1.85] text-brand-muted">{withYouWordmark(paragraph)}</p>
-            </li>
-          ))}
-        </ul>
+      <section
+        className="relative overflow-hidden border-t border-brand-border bg-gradient-to-b from-brand-surface/50 via-brand-bg to-brand-bg py-16 sm:py-20 lg:py-24"
+        aria-labelledby="about-history-heading"
+      >
+        <div
+          className="pointer-events-none absolute left-[max(0px,calc(50%-28rem))] top-0 hidden h-full w-px bg-gradient-to-b from-brand-accent/25 via-brand-accent/15 to-transparent lg:block"
+          aria-hidden
+        />
+        <div className="relative mx-auto max-w-3xl px-4 sm:px-6 lg:max-w-4xl lg:px-8">
+          <div className="text-center lg:text-left">
+            <h2 id="about-history-heading" className="font-heading text-2xl font-semibold tracking-tight text-brand-text sm:text-3xl">
+              {about.historyTitle}
+            </h2>
+            <p className="mx-auto mt-4 max-w-2xl text-base leading-relaxed text-brand-muted lg:mx-0">{withYouWordmark(about.historyIntro)}</p>
+          </div>
+
+          <div className="relative mt-14 space-y-8 sm:mt-16 sm:space-y-10">
+            <div
+              className="pointer-events-none absolute left-4 top-2 bottom-2 w-px bg-gradient-to-b from-brand-accent/35 via-brand-accent/20 to-transparent sm:left-5 lg:left-8"
+              aria-hidden
+            />
+            <div className="space-y-8 sm:space-y-10 sm:pl-4 lg:pl-6">
+              {about.historyMilestones.map((milestone, i) => (
+                <MilestoneCard key={`${milestone.year}-${milestone.headline}`} milestone={milestone} staggerIndex={i} />
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
 
-      <section className="border-t border-brand-border bg-brand-surface/40 py-16 sm:py-20" aria-labelledby="about-clients-heading">
-        <div className="mx-auto max-w-6xl space-y-10 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-2xl space-y-3 text-center">
-            <h2 id="about-clients-heading" className="font-heading text-2xl font-semibold text-brand-text sm:text-3xl">
-              {about.clientsTitle}
-            </h2>
-            <p className="text-sm leading-relaxed text-brand-muted sm:text-base">{about.clientsSubtitle}</p>
-          </div>
-
-          {clientLogos.length > 0 ? (
-            <ul className="mx-auto flex max-w-4xl flex-wrap items-center justify-center gap-x-10 gap-y-8">
-              {clientLogos.map((logo) => (
-                <li key={`${logo.src}-${logo.alt}`} className="flex h-14 max-w-[9rem] items-center justify-center sm:h-16 sm:max-w-[10rem]">
-                  <Image
-                    src={logo.src}
-                    alt={logo.alt}
-                    width={200}
-                    height={80}
-                    className="max-h-14 w-auto max-w-full object-contain opacity-90 grayscale contrast-[1.05] transition hover:opacity-100 hover:grayscale-0 motion-reduce:transition-none sm:max-h-16"
-                    unoptimized={logo.src.startsWith("http")}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : adminEditing ? (
-            <p className="mx-auto max-w-xl rounded-sm border border-dashed border-brand-border bg-brand-surface/80 px-6 py-8 text-center text-sm text-brand-muted">
-              Añade logos en <code className="rounded bg-brand-border/25 px-1.5 py-0.5 text-xs text-brand-text">clientLogos</code> en{" "}
-              <code className="rounded bg-brand-border/25 px-1.5 py-0.5 text-xs text-brand-text">content/site-content.json</code>.
-            </p>
-          ) : null}
-
-          <div className="flex justify-center lg:hidden">
-            <Link
-              href={contactHref}
-              className="inline-flex items-center justify-center rounded-sm bg-brand-accent px-6 py-3 text-xs font-bold uppercase tracking-[0.12em] text-brand-white no-underline transition hover:bg-brand-accent-strong"
-            >
-              {about.contactFormCta}
-            </Link>
-          </div>
+      <section className="border-t border-brand-border bg-brand-surface/40 py-16 sm:py-20" aria-labelledby="about-team-heading">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <h2 id="about-team-heading" className="text-center font-heading text-2xl font-semibold text-brand-text sm:text-3xl lg:text-left">
+            {about.teamTitle}
+          </h2>
+          <ul className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {team.map((member) => (
+              <TeamMemberFlipCard key={member.id} member={member} locale={locale} />
+            ))}
+          </ul>
         </div>
       </section>
     </article>
@@ -128,16 +142,10 @@ export function AboutNarrativeSection({ locale, serverClientLogos }: AboutNarrat
 }
 
 /** Wrapper con sección editable admin. */
-export function AboutNarrativePage({
-  locale,
-  serverClientLogos,
-}: {
-  locale: Locale;
-  serverClientLogos: readonly ClientLogo[];
-}) {
+export function AboutNarrativePage({ locale, serverTeam }: { locale: Locale; serverTeam: TeamMember[] }) {
   return (
     <EditableSection sectionId="about" label="Editar">
-      <AboutNarrativeSection locale={locale} serverClientLogos={serverClientLogos} />
+      <AboutNarrativeSection locale={locale} serverTeam={serverTeam} />
     </EditableSection>
   );
 }

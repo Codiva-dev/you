@@ -1,7 +1,7 @@
 import { AboutNarrativePage } from "@/components/home/AboutNarrativeSection";
 import { MarketingLayout } from "@/components/layout/MarketingLayout";
 import { resolveMarketingLocale } from "@/lib/marketing-locale";
-import { getMergedClientLogos } from "@/lib/site-settings/merge";
+import { getMergedTeamMembers } from "@/lib/site-settings/merge";
 import type { Metadata } from "next";
 
 interface PageProps {
@@ -23,11 +23,11 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 export default async function NosotrosPage({ searchParams }: PageProps) {
   const sp = searchParams ? await searchParams : undefined;
   const locale = await resolveMarketingLocale(sp?.lang);
-  const clientLogos = await getMergedClientLogos();
+  const team = await getMergedTeamMembers();
 
   return (
     <MarketingLayout locale={locale}>
-      <AboutNarrativePage locale={locale} serverClientLogos={clientLogos} />
+      <AboutNarrativePage locale={locale} serverTeam={team} />
     </MarketingLayout>
   );
 }

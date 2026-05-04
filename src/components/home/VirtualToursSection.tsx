@@ -21,13 +21,9 @@ export function VirtualToursSection({ copy, contactHref, embedUrl }: VirtualTour
       aria-labelledby="tours-heading"
     >
       <VirtualToursBackdropVideo />
-      <div
-        className="absolute inset-0 z-[1] bg-gradient-to-br from-brand-bg/92 via-brand-bg/86 to-brand-bg/78"
-        aria-hidden
-      />
 
       <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-10 rounded-sm border border-brand-border/80 bg-brand-bg/55 p-8 shadow-[0_8px_36px_-18px_rgba(26,30,97,0.18)] backdrop-blur-md lg:flex-row lg:items-center lg:justify-between lg:p-10">
+        <div className="flex flex-col gap-10 rounded-sm border border-brand-border/80 bg-brand-bg/80 p-8 shadow-[0_8px_36px_-18px_rgba(26,30,97,0.18)] backdrop-blur-md lg:flex-row lg:items-center lg:justify-between lg:p-10">
           <div className="max-w-xl space-y-4">
             <h2 id="tours-heading" className="font-heading text-lg font-semibold uppercase tracking-[0.12em] text-brand-muted sm:text-xl">
               {copy.title}

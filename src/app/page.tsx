@@ -3,12 +3,7 @@ import { MarketingPageFrame } from "@/components/layout/MarketingPageFrame";
 import { localeQuery } from "@/i18n/home";
 import { resolveMarketingLocale } from "@/lib/marketing-locale";
 import { distinctLandingCatalogZones } from "@/lib/catalog-zone-filter";
-import {
-  getMergedCatalog,
-  getMergedDownloadablesForLocale,
-  getMergedFeaturedForLocale,
-  getMergedSiteContext,
-} from "@/lib/site-settings/merge";
+import { getMergedCatalog, getMergedFeaturedForLocale, getMergedSiteContext } from "@/lib/site-settings/merge";
 
 interface HomePageProps {
   searchParams?: Promise<{ lang?: string }>;
@@ -20,10 +15,9 @@ interface HomePageProps {
 export default async function Home({ searchParams }: HomePageProps) {
   const params = searchParams ? await searchParams : undefined;
   const locale = await resolveMarketingLocale(params?.lang);
-  const [{ homeCopy: copy, contact }, featuredProperties, downloadables, catalog] = await Promise.all([
+  const [{ homeCopy: copy, contact }, featuredProperties, catalog] = await Promise.all([
     getMergedSiteContext(locale),
     getMergedFeaturedForLocale(locale),
-    getMergedDownloadablesForLocale(locale),
     getMergedCatalog(locale),
   ]);
   const catalogZones = distinctLandingCatalogZones(catalog, locale === "en" ? "en" : "es", 5);
@@ -42,7 +36,6 @@ export default async function Home({ searchParams }: HomePageProps) {
         tourEmbed={tourEmbed}
         catalogZones={catalogZones}
         serverFeatured={featuredProperties}
-        serverDownloadables={downloadables}
         serverCatalog={catalog}
       />
     </MarketingPageFrame>

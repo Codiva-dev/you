@@ -1,7 +1,7 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { HeroBackdropVideo } from "@/components/home/HeroBackdropVideo";
-import { HomeHashLink } from "@/components/layout/HomeHashLink";
 import type { HomeCopy } from "@/i18n/home";
 import type { Locale } from "@/i18n/types";
 
@@ -10,8 +10,6 @@ interface HeroSectionProps {
   copy: HomeCopy["hero"];
   catalogHref: string;
   contactHref: string;
-  /** Chip superior — URL canónica con un solo fragmento (p. ej. sección descargables). */
-  announcementHref: string;
 }
 
 function HeroHeadingTitle({ title, locale }: { title: string; locale: Locale }) {
@@ -30,27 +28,26 @@ function HeroHeadingTitle({ title, locale }: { title: string; locale: Locale }) 
 /**
  * Hero — video a pantalla con barra inferior de CTAs; título solo para SEO / lector de pantalla.
  */
-export function HeroSection({ locale, copy, catalogHref, contactHref, announcementHref }: HeroSectionProps) {
+export function HeroSection({ locale, copy, catalogHref, contactHref }: HeroSectionProps) {
   return (
     <section className="relative overflow-hidden border-b border-brand-border bg-brand-bg" aria-labelledby="hero-heading">
-      <div className="relative z-20 border-b border-brand-border bg-brand-surface px-4 py-3.5 text-center sm:px-6">
-        <p className="mx-auto max-w-4xl text-[13px] font-semibold leading-snug text-brand-text sm:text-sm">
-          <HomeHashLink
-            href={announcementHref}
-            className="inline-flex flex-wrap items-center justify-center gap-x-2 rounded-full border border-brand-accent/20 bg-brand-accent/[0.06] px-4 py-2 text-brand-accent-strong transition hover:border-brand-accent/35 hover:bg-brand-accent/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
-          >
-            {copy.announcement}
-          </HomeHashLink>
-        </p>
-      </div>
-
       <div className="relative isolate min-h-[22rem] overflow-hidden sm:min-h-[28rem] lg:min-h-[min(85vh,40rem)]">
         <HeroBackdropVideo />
-        {/* Ligero degradado solo en la base para legibilidad de la barra de CTAs */}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 z-[1] h-32 bg-gradient-to-t from-brand-bg via-brand-bg/55 to-transparent sm:h-40"
           aria-hidden
         />
+
+        <div className="pointer-events-none absolute inset-0 z-[15] flex items-center justify-center px-6 pb-28 pt-12 sm:pb-36 sm:pt-16">
+          <Image
+            src="/marketing/logo-you-full.png"
+            alt="YOU Soluciones Inmobiliarias"
+            width={640}
+            height={200}
+            priority
+            className="h-auto w-[min(88vw,22rem)] object-contain drop-shadow-[0_10px_40px_rgba(0,0,0,0.35)] sm:w-[min(85vw,28rem)]"
+          />
+        </div>
 
         <h1 id="hero-heading" className="sr-only">
           <HeroHeadingTitle title={copy.title} locale={locale} />

@@ -617,3 +617,22 @@ export const CONTACT_FORM_COPY: Record<
     honeypotLabel: "Company",
   },
 };
+
+/** `/construccion` — página placeholder mientras se define el producto. */
+export const CONSTRUCTION_PAGE_COPY: Record<
+  Locale,
+  { title: string; description: string; heading: string; body: string }
+> = {
+  es: {
+    title: "Construcción",
+    description: "Sección en desarrollo — YOU Constructora.",
+    heading: "En desarrollo",
+    body: "Estamos preparando esta sección. Pronto compartiremos más información.",
+  },
+  en: {
+    title: "Construction",
+    description: "Section in development — YOU construction line.",
+    heading: "In development",
+    body: "We are preparing this section. More information coming soon.",
+  },
+};
