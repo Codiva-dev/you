@@ -27,9 +27,9 @@ const bodySchema = z.object({
   guestEmail: z.string().email().max(320),
   guestPhone: z.string().max(80).optional().default(""),
   locale: z.enum(["es", "en"]).optional().default("es"),
-  docIne: z.boolean(),
-  docProofAddress: z.boolean(),
-  docProofIncome: z.boolean(),
+  docIne: z.boolean().optional(),
+  docProofAddress: z.boolean().optional(),
+  docProofIncome: z.boolean().optional(),
   docNotes: z.string().max(4000).optional().default(""),
   acceptTerms: z.literal(true),
 });
@@ -59,15 +59,7 @@ export async function POST(req: Request) {
     guestEmail,
     guestPhone,
     locale,
-    docIne,
-    docProofAddress,
-    docProofIncome,
-    docNotes,
   } = parsed.data;
-
-  if (!docIne && !docProofAddress && !docProofIncome) {
-    return NextResponse.json({ ok: false as const, code: "docs_required" }, { status: 400 });
-  }
 
   const file = await getCachedSiteContent();
   const resolved = resolveAdvisorForCatalogProperty(file, catalogId);
@@ -127,10 +119,10 @@ export async function POST(req: Request) {
 
   const docsPayload = {
     v: 1 as const,
-    docIne,
-    docProofAddress,
-    docProofIncome,
-    docNotes: docNotes.trim().slice(0, 4000),
+    docIne: true as const,
+    docProofAddress: false as const,
+    docProofIncome: false as const,
+    docNotes: "",
     submittedAt: Date.now(),
   };
 

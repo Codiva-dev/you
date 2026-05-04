@@ -5,11 +5,9 @@ import { resolveMarketingLocale } from "@/lib/marketing-locale";
 import { distinctLandingCatalogZones } from "@/lib/catalog-zone-filter";
 import {
   getMergedCatalog,
-  getMergedClientLogos,
   getMergedDownloadablesForLocale,
   getMergedFeaturedForLocale,
   getMergedSiteContext,
-  getMergedTeamMembers,
 } from "@/lib/site-settings/merge";
 
 interface HomePageProps {
@@ -22,15 +20,12 @@ interface HomePageProps {
 export default async function Home({ searchParams }: HomePageProps) {
   const params = searchParams ? await searchParams : undefined;
   const locale = await resolveMarketingLocale(params?.lang);
-  const [{ homeCopy: copy, contact }, teamMembers, featuredProperties, downloadables, clientLogos, catalog] =
-    await Promise.all([
-      getMergedSiteContext(locale),
-      getMergedTeamMembers(),
-      getMergedFeaturedForLocale(locale),
-      getMergedDownloadablesForLocale(locale),
-      getMergedClientLogos(),
-      getMergedCatalog(locale),
-    ]);
+  const [{ homeCopy: copy, contact }, featuredProperties, downloadables, catalog] = await Promise.all([
+    getMergedSiteContext(locale),
+    getMergedFeaturedForLocale(locale),
+    getMergedDownloadablesForLocale(locale),
+    getMergedCatalog(locale),
+  ]);
   const catalogZones = distinctLandingCatalogZones(catalog, locale === "en" ? "en" : "es", 5);
   const q = localeQuery(locale);
   const catalogHref = `/propiedades${q}`;
@@ -46,10 +41,9 @@ export default async function Home({ searchParams }: HomePageProps) {
         proposalHref={proposalHref}
         tourEmbed={tourEmbed}
         catalogZones={catalogZones}
-        serverTeam={teamMembers}
         serverFeatured={featuredProperties}
         serverDownloadables={downloadables}
-        serverClientLogos={clientLogos}
+        serverCatalog={catalog}
       />
     </MarketingPageFrame>
   );

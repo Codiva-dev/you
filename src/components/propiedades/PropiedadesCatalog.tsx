@@ -30,6 +30,8 @@ const fieldLabel = "mb-1.5 block text-[11px] font-semibold tracking-wide text-br
 const fieldInput =
   "w-full rounded-xl border border-brand-border/90 bg-brand-bg px-3.5 py-2.5 text-sm text-brand-text shadow-sm transition placeholder:text-brand-subtle/50 hover:border-brand-accent/35 focus:border-brand-accent focus:outline-none focus:ring-2 focus:ring-brand-accent/15";
 
+const PAGE_SIZE = 8;
+
 function countDetailFilters(f: CatalogQueryFilters): number {
   let n = 0;
   if (f.tipo === "rent" || f.tipo === "sale") n++;
@@ -94,13 +96,41 @@ export function PropiedadesCatalog({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- deps deliberadas: contenido vía filtersKeyFromUrl
   }, [filtersKeyFromUrl]);
 
+  const filtered = useMemo(() => filterCatalogProperties(catalog, live), [catalog, live]);
+
+  const pageCount = useMemo(() => Math.max(1, Math.ceil(filtered.length / PAGE_SIZE)), [filtered.length]);
+  const currentPage = useMemo(
+    () => Math.min(Math.max(1, live.page ?? 1), pageCount),
+    [live.page, pageCount],
+  );
+
+  const filtersSansPage = useMemo(() => {
+    const { page: _p, ...rest } = live;
+    return JSON.stringify(rest);
+  }, [live]);
+  const prevFiltersSansPageRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (prevFiltersSansPageRef.current === null) {
+      prevFiltersSansPageRef.current = filtersSansPage;
+      return;
+    }
+    if (prevFiltersSansPageRef.current !== filtersSansPage) {
+      prevFiltersSansPageRef.current = filtersSansPage;
+      setLive((p) => ((p.page ?? 1) <= 1 ? p : { ...p, page: 1 }));
+    }
+  }, [filtersSansPage]);
+
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const href = catalogPageHref(locale, live);
+    const forUrl: CatalogQueryFilters = { ...live, page: currentPage <= 1 ? undefined : currentPage };
+    const href = catalogPageHref(locale, forUrl);
     window.history.replaceState(null, "", href);
-  }, [live, locale]);
+  }, [live, locale, currentPage]);
 
-  const filtered = useMemo(() => filterCatalogProperties(catalog, live), [catalog, live]);
+  const paginatedList = useMemo(() => {
+    const start = (currentPage - 1) * PAGE_SIZE;
+    return filtered.slice(start, start + PAGE_SIZE);
+  }, [filtered, currentPage]);
 
   const tipo: ListingTypeFilter = live.tipo === "rent" || live.tipo === "sale" ? live.tipo : "";
 
@@ -547,7 +577,7 @@ export function PropiedadesCatalog({
         </p>
       ) : (
         <ul className="grid gap-8 md:grid-cols-2">
-          {filtered.map((p) => {
+          {paginatedList.map((p) => {
             const detailHref = catalogDetailHref(locale, p);
             const cover = propertyCoverImage(p);
             return (
@@ -625,6 +655,35 @@ export function PropiedadesCatalog({
           })}
         </ul>
       )}
+
+      {filtered.length > PAGE_SIZE ? (
+        <nav
+          className="flex flex-col items-center justify-between gap-4 border-t border-brand-border/60 pt-8 sm:flex-row"
+          aria-label={locale === "en" ? "Listing pages" : "Páginas de propiedades"}
+        >
+          <p className="text-sm font-medium text-brand-muted">
+            {copy.paginationStatus.replace("{{current}}", String(currentPage)).replace("{{pages}}", String(pageCount))}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button
+              type="button"
+              disabled={currentPage <= 1}
+              onClick={() => setLive((p) => ({ ...p, page: Math.max(1, (p.page ?? 1) - 1) }))}
+              className="inline-flex min-h-[2.5rem] items-center justify-center rounded-full border border-brand-border bg-brand-bg px-5 text-xs font-bold uppercase tracking-[0.12em] text-brand-text transition hover:border-brand-accent disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {copy.paginationPrev}
+            </button>
+            <button
+              type="button"
+              disabled={currentPage >= pageCount}
+              onClick={() => setLive((p) => ({ ...p, page: Math.min(pageCount, (p.page ?? 1) + 1) }))}
+              className="inline-flex min-h-[2.5rem] items-center justify-center rounded-full border border-brand-border bg-brand-bg px-5 text-xs font-bold uppercase tracking-[0.12em] text-brand-text transition hover:border-brand-accent disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              {copy.paginationNext}
+            </button>
+          </div>
+        </nav>
+      ) : null}
     </div>
   );
 }

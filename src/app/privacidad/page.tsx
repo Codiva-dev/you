@@ -3,7 +3,7 @@ import Link from "next/link";
 import { withYouWordmark } from "@/components/brand/you-wordmark";
 import { MarketingLayout } from "@/components/layout/MarketingLayout";
 import { LEGAL_PAGES_COPY } from "@/i18n/legal-pages";
-import { homePath, localeQuery, marketingNav } from "@/i18n/home";
+import { flattenNavItems, homePath, localeQuery, marketingNav } from "@/i18n/home";
 import { resolveMarketingLocale } from "@/lib/marketing-locale";
 import { TEXT_LINK_INLINE } from "@/lib/link-styles";
 import type { Metadata } from "next";
@@ -28,7 +28,7 @@ export default async function PrivacidadPage({ searchParams }: PageProps) {
   const locale = await resolveMarketingLocale(sp?.lang);
   const q = localeQuery(locale);
   const c = LEGAL_PAGES_COPY[locale];
-  const nav = marketingNav(locale);
+  const flatNav = flattenNavItems(marketingNav(locale));
 
   return (
     <MarketingLayout locale={locale}>
@@ -62,7 +62,7 @@ export default async function PrivacidadPage({ searchParams }: PageProps) {
           </p>
 
           <ul className="mt-8 flex flex-wrap gap-4 text-xs font-bold uppercase tracking-[0.12em] text-brand-muted">
-            {nav.map((item) => (
+            {flatNav.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} className={`${TEXT_LINK_INLINE} text-xs`}>
                   {item.label}

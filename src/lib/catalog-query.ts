@@ -18,6 +18,8 @@ export type CatalogQueryFilters = {
   moneda?: "MXN" | "USD";
   /** Características EasyBroker (nombre visible); coincidencia con AND entre valores elegidos. */
   features?: string[];
+  /** Paginación del listado (1-based). */
+  page?: number;
 };
 
 function appendNumericParams(params: URLSearchParams, f: CatalogQueryFilters): void {
@@ -39,6 +41,7 @@ export function catalogPageHref(locale: Locale, filters: CatalogQueryFilters): s
   const z = filters.zone?.trim();
   if (z) params.set("zone", z);
   if (filters.tipo === "rent" || filters.tipo === "sale") params.set("tipo", filters.tipo);
+  if (filters.page != null && filters.page > 1) params.set("page", String(filters.page));
   for (const feat of filters.features ?? []) {
     const t = feat.trim();
     if (t) params.append("feat", t);
@@ -81,6 +84,7 @@ function dedupePreserveOrder(values: string[]): string[] {
 /** Lee query string de Next (`searchParams`) hacia estado de filtros. */
 export function parseCatalogFiltersFromSearchParams(params: {
   zone?: string | string[];
+  page?: string | string[];
   feat?: string | string[];
   tipo?: string | string[];
   m2Min?: string | string[];
@@ -103,9 +107,12 @@ export function parseCatalogFiltersFromSearchParams(params: {
   const precioMin = precioMinRaw === 0 ? undefined : precioMinRaw;
   const wantsPrice = precioMin != null || precioMaxRaw != null;
   const zone = spFirst(params.zone)?.trim() || undefined;
+  const pageRaw = parseNonNegNumber(spFirst(params.page));
+  const page = pageRaw != null && pageRaw >= 1 ? Math.floor(pageRaw) : undefined;
   const featRaw = spAllStrings(params.feat);
   return {
     zone: zone || undefined,
+    page,
     features: featRaw.length ? dedupePreserveOrder(featRaw) : undefined,
     tipo,
     m2Min: parseNonNegNumber(spFirst(params.m2Min)),

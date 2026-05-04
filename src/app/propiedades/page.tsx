@@ -23,6 +23,7 @@ interface PropiedadesPageProps {
     precioMin?: string;
     precioMax?: string;
     moneda?: string;
+    page?: string;
   }>;
 }
 

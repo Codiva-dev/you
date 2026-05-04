@@ -10,12 +10,9 @@ import { iconClasses } from "@/components/icons/SocialIcons";
 import { LangSwitcher, LangSwitcherFallback } from "@/components/layout/LangSwitcher";
 import { MARKETING_MOBILE_MENU_HOST_ID } from "@/constants/marketing-mobile-menu-host";
 import { MARKETING_SOCIAL_LINKS } from "@/constants/marketing-social";
-import { homePath } from "@/i18n/home";
-import type { NavItem } from "@/i18n/home";
+import { homePath, type NavItem } from "@/i18n/home";
 import type { Locale } from "@/i18n/types";
 import { canonicalHrefFromNavString, firstHashFragment } from "@/lib/browser-url";
-
-const HOME_SECTION_IDS = ["about"] as const;
 
 interface SiteHeaderProps {
   locale: Locale;
@@ -44,13 +41,10 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileOverlayRoot, setMobileOverlayRoot] = useState<HTMLElement | null>(null);
-  const [activeSectionId, setActiveSectionId] = useState<string | null>(null);
   const headerRef = useRef<HTMLElement>(null);
   const lastScrollY = useRef(0);
   const [headerSpacerPx, setHeaderSpacerPx] = useState(0);
   const [navHiddenByScroll, setNavHiddenByScroll] = useState(false);
-
-  const isHome = pathname === "/";
 
   useLayoutEffect(() => {
     const el = headerRef.current;
@@ -92,45 +86,6 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   }, [mobileOpen]);
 
   useEffect(() => {
-    if (!isHome) {
-      setActiveSectionId(null);
-      return;
-    }
-
-    const headerOffset = 100;
-
-    const pickSectionFromScroll = () => {
-      let current: string | null = null;
-      for (const id of HOME_SECTION_IDS) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top;
-        if (top <= headerOffset) current = id;
-      }
-      setActiveSectionId(current);
-    };
-
-    const syncHash = () => {
-      const raw = firstHashFragment(window.location.hash);
-      if (raw === "about") {
-        setActiveSectionId(raw);
-        return;
-      }
-      pickSectionFromScroll();
-    };
-
-    pickSectionFromScroll();
-    syncHash();
-
-    window.addEventListener("scroll", pickSectionFromScroll, { passive: true });
-    window.addEventListener("hashchange", syncHash);
-    return () => {
-      window.removeEventListener("scroll", pickSectionFromScroll);
-      window.removeEventListener("hashchange", syncHash);
-    };
-  }, [isHome]);
-
-  useEffect(() => {
     if (!mobileOpen) return;
     const onResize = () => {
       if (window.matchMedia("(min-width: 1024px)").matches) setMobileOpen(false);
@@ -168,22 +123,32 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     scrollToSectionHash(`#${fragment}`);
     window.history.pushState(window.history.state, "", canonicalHrefFromNavString(href));
     setMobileOpen(false);
-    setActiveSectionId(fragment);
+  }
+
+  function pathMatchesNavPath(navPath: string, currentPath: string): boolean {
+    if (navPath === "/contacto") return currentPath === "/contacto";
+    if (navPath.startsWith("/propiedades")) return currentPath.startsWith("/propiedades");
+    if (navPath === "/nosotros") return currentPath === "/nosotros" || currentPath.startsWith("/nosotros/");
+    if (navPath === "/equipo") return currentPath === "/equipo" || currentPath.startsWith("/equipo/");
+    if (navPath === "/construccion") return currentPath === "/construccion" || currentPath.startsWith("/construccion/");
+    if (navPath === "/nuestra-propuesta") return currentPath.startsWith("/nuestra-propuesta");
+    return currentPath === navPath;
   }
 
   function isNavItemActive(item: NavItem): boolean {
-    const u = parseNavHref(item.href);
-    if (u.pathname === "/contacto") {
-      return pathname === "/contacto";
+    if (item.href) {
+      const u = parseNavHref(item.href);
+      return pathMatchesNavPath(u.pathname, pathname);
     }
-    if (u.pathname.startsWith("/propiedades")) {
-      return pathname.startsWith("/propiedades");
-    }
-    if (u.pathname === "/" && u.hash) {
-      const id = firstHashFragment(u.hash);
-      return isHome && activeSectionId === id;
+    if (item.children?.length) {
+      return item.children.some((ch) => (ch.href ? isNavItemActive(ch) : false));
     }
     return false;
+  }
+
+  function isChildActive(child: NavItem): boolean {
+    if (!child.href) return false;
+    return isNavItemActive(child);
   }
 
   const desktopPillBase =
@@ -230,13 +195,40 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
           >
             <ul className="space-y-1">
               {navItems.map((item) => {
+                if (item.children?.length) {
+                  return (
+                    <li key={item.label} className="space-y-1">
+                      <p className="px-3 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-subtle">{item.label}</p>
+                      <ul className="ml-2 space-y-0.5 border-l border-brand-border/45 pl-3">
+                        {item.children.map((ch) => {
+                          if (!ch.href) return null;
+                          const active = isChildActive(ch);
+                          return (
+                            <li key={ch.href}>
+                              <Link
+                                href={ch.href}
+                                scroll={false}
+                                onClick={(e) => handleInPageNavClick(e, ch.href!)}
+                                aria-current={active ? "page" : undefined}
+                                className={`${mobileLinkBase} ${active ? mobileLinkActive : mobileLinkIdle}`}
+                              >
+                                {ch.label}
+                              </Link>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </li>
+                  );
+                }
+                if (!item.href) return null;
                 const active = isNavItemActive(item);
                 return (
                   <li key={item.href}>
                     <Link
                       href={item.href}
                       scroll={false}
-                      onClick={(e) => handleInPageNavClick(e, item.href)}
+                      onClick={(e) => handleInPageNavClick(e, item.href!)}
                       aria-current={active ? "page" : undefined}
                       className={`${mobileLinkBase} ${active ? mobileLinkActive : mobileLinkIdle}`}
                     >
@@ -307,12 +299,59 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
           <ul className="flex items-center gap-1 rounded-full bg-brand-surface/95 px-1 py-1 shadow-[inset_0_1px_2px_rgba(0,0,0,0.04)] ring-1 ring-brand-border/55">
             {navItems.map((item) => {
               const active = isNavItemActive(item);
+              const key = item.href ?? item.label;
+              if (item.children?.length) {
+                return (
+                  <li key={key} className="group/drop relative">
+                    <button
+                      type="button"
+                      className={`${desktopPillBase} flex cursor-default items-center gap-1 ${active ? desktopPillActive : desktopPillIdle}`}
+                      aria-haspopup="true"
+                      aria-expanded="false"
+                    >
+                      {item.label}
+                      <span className="text-[9px] opacity-70" aria-hidden>
+                        ▾
+                      </span>
+                    </button>
+                    <ul
+                      role="menu"
+                      className="pointer-events-none invisible absolute left-1/2 top-full z-[60] min-w-[13.5rem] -translate-x-1/2 pt-1 opacity-0 transition duration-150 group-focus-within/drop:pointer-events-auto group-focus-within/drop:visible group-focus-within/drop:opacity-100 group-hover/drop:pointer-events-auto group-hover/drop:visible group-hover/drop:opacity-100 motion-reduce:transition-none"
+                    >
+                      <li className="rounded-xl border border-brand-border/80 bg-brand-bg py-1.5 shadow-[0_12px_40px_-16px_rgba(26,30,97,0.35)] ring-1 ring-brand-border/30" role="presentation">
+                        <ul className="space-y-0.5">
+                          {item.children.map((ch) => {
+                            if (!ch.href) return null;
+                            const subActive = isChildActive(ch);
+                            return (
+                              <li key={ch.href} role="none">
+                                <Link
+                                  role="menuitem"
+                                  href={ch.href}
+                                  scroll={false}
+                                  onClick={(e) => handleInPageNavClick(e, ch.href!)}
+                                  className={`mx-1 block rounded-lg px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-[0.08em] no-underline transition-colors ${
+                                    subActive ? "bg-brand-accent text-brand-white" : "text-brand-text hover:bg-brand-surface"
+                                  }`}
+                                >
+                                  {ch.label}
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </li>
+                    </ul>
+                  </li>
+                );
+              }
+              if (!item.href) return null;
               return (
                 <li key={item.href}>
                   <Link
                     href={item.href}
                     scroll={false}
-                    onClick={(e) => handleInPageNavClick(e, item.href)}
+                    onClick={(e) => handleInPageNavClick(e, item.href!)}
                     aria-current={active ? "page" : undefined}
                     className={`${desktopPillBase} ${active ? desktopPillActive : desktopPillIdle}`}
                   >

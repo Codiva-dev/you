@@ -55,6 +55,10 @@ export const CATALOG_PAGE_COPY: Record<
     catalogCountAll: string;
     /** Con filtros activos: "{{shown}}" / "{{total}}" */
     catalogCountFiltered: string;
+    paginationPrev: string;
+    paginationNext: string;
+    /** "{{current}}" y "{{pages}}" */
+    paginationStatus: string;
     listingBadgeRent: string;
     listingBadgeSale: string;
   }
@@ -106,6 +110,9 @@ export const CATALOG_PAGE_COPY: Record<
     filterMoreOptionsHeading: "Más opciones",
     catalogCountAll: "{{count}} propiedades",
     catalogCountFiltered: "{{shown}} de {{total}} propiedades",
+    paginationPrev: "Anterior",
+    paginationNext: "Siguiente",
+    paginationStatus: "Página {{current}} de {{pages}}",
     listingBadgeRent: "Renta",
     listingBadgeSale: "Venta",
   },
@@ -156,6 +163,9 @@ export const CATALOG_PAGE_COPY: Record<
     filterMoreOptionsHeading: "More options",
     catalogCountAll: "{{count}} listings",
     catalogCountFiltered: "{{shown}} of {{total}} listings",
+    paginationPrev: "Previous",
+    paginationNext: "Next",
+    paginationStatus: "Page {{current}} of {{pages}}",
     listingBadgeRent: "Rent",
     listingBadgeSale: "Sale",
   },
@@ -243,6 +253,8 @@ export const PROPERTY_DETAIL_COPY: Record<
     /** Cuando la propiedad no tiene asesor en catálogo: el equipo asigna al confirmar. */
     bookingAssignAdvisorNote: string;
     bookingUnavailableNoEncryption: string;
+    /** Aviso único: identificación obligatoria (sin opciones ni notas). */
+    bookingIdReminder: string;
     bookingDocHeading: string;
     bookingDocLead: string;
     bookingDocIne: string;
@@ -307,14 +319,14 @@ export const PROPERTY_DETAIL_COPY: Record<
     bookingSectionTitle: "Agendar visita",
     bookingLoading: "Cargando horarios disponibles…",
     bookingSectionHint:
-      "Elige primero el día, luego la hora en punto y, al final, documentación y tus datos. La visita queda como solicitud hasta que el equipo la confirme por correo.",
+      "Elige día y hora; luego indica quién asiste con nombre y correo. La visita queda como solicitud hasta que el equipo la confirme por correo.",
     bookingPickDay: "Días disponibles",
     bookingPickTime: "Hora",
     bookingChangeDay: "Cambiar día",
     bookingChangeTime: "Cambiar hora",
     bookingSummaryHeading: "Tu selección",
-    bookingContactHeading: "Datos de contacto",
-    bookingAdditionalHeading: "Información adicional",
+    bookingContactHeading: "Quién asiste a la visita",
+    bookingAdditionalHeading: "Confirmación",
     bookingPickSlot: "Horarios disponibles",
     bookingNameLabel: "Nombre completo",
     bookingEmailLabel: "Correo electrónico",
@@ -322,7 +334,7 @@ export const PROPERTY_DETAIL_COPY: Record<
     bookingSubmit: "Enviar solicitud de visita",
     bookingWorking: "Enviando…",
     bookingConfirmed: "Listo — revisa tu correo para la confirmación.",
-    bookingErrValidation: "Revisa nombre, correo y la documentación indicada.",
+    bookingErrValidation: "Revisa nombre y correo electrónico.",
     bookingErrConflict: "Ese horario ya no está disponible. Elige otro.",
     bookingErrServer: "No se pudo agendar. Intenta más tarde o escríbenos por WhatsApp.",
     bookingUnavailableNoAdvisor:
@@ -336,6 +348,7 @@ export const PROPERTY_DETAIL_COPY: Record<
       "Esta propiedad aún no tiene asesor fijo en catálogo: al confirmar la visita asignamos a alguien del equipo. Los horarios son cuando hay alguien disponible.",
     bookingUnavailableNoEncryption:
       "La solicitud de visitas no está configurada en el servidor por falta de cifrado de documentación. Contacta al equipo técnico o usa WhatsApp.",
+    bookingIdReminder: "El día de la cita deberás traer identificación oficial vigente (INE o pasaporte).",
     bookingDocHeading: "Documentación para la visita",
     bookingDocLead: "Indica qué podrás presentar el día de la cita. Los datos se guardan cifrados y se eliminan automáticamente a los 30 días.",
     bookingDocIne: "Identificación oficial vigente — INE o pasaporte",
@@ -400,14 +413,14 @@ export const PROPERTY_DETAIL_COPY: Record<
     bookingSectionTitle: "Schedule a visit",
     bookingLoading: "Loading available times…",
     bookingSectionHint:
-      "Pick a day, then a time on the hour, then documentation and your details. Your visit stays a request until we confirm it by email.",
+      "Pick a day and time, then share who is attending with name and email. Your visit stays a request until we confirm it by email.",
     bookingPickDay: "Available day",
     bookingPickTime: "Time",
     bookingChangeDay: "Change day",
     bookingChangeTime: "Change time",
     bookingSummaryHeading: "Your selection",
-    bookingContactHeading: "Contact details",
-    bookingAdditionalHeading: "Additional information",
+    bookingContactHeading: "Who is attending the visit",
+    bookingAdditionalHeading: "Confirmation",
     bookingPickSlot: "Available times",
     bookingNameLabel: "Full name",
     bookingEmailLabel: "Email",
@@ -415,7 +428,7 @@ export const PROPERTY_DETAIL_COPY: Record<
     bookingSubmit: "Submit visit request",
     bookingWorking: "Sending…",
     bookingConfirmed: "You’re set — check your inbox for confirmation.",
-    bookingErrValidation: "Please check your name, email, and documentation selections.",
+    bookingErrValidation: "Please check your name and email.",
     bookingErrConflict: "That time was just taken. Please pick another slot.",
     bookingErrServer: "We couldn’t complete booking. Try again later or message us on WhatsApp.",
     bookingUnavailableNoAdvisor:
@@ -429,6 +442,7 @@ export const PROPERTY_DETAIL_COPY: Record<
       "This listing doesn’t have a fixed advisor in the catalog yet—we’ll assign a team member when your visit is confirmed. Times reflect when someone on the team is free.",
     bookingUnavailableNoEncryption:
       "Visit requests aren’t configured on the server because document encryption is missing. Contact us or use WhatsApp.",
+    bookingIdReminder: "On the day of the visit you must bring a valid government-issued photo ID (INE or passport).",
     bookingDocHeading: "Documentation for your visit",
     bookingDocLead: "Tell us what you can bring on the day of the visit. Data is stored encrypted and deleted automatically after 30 days.",
     bookingDocIne: "Government-issued photo ID — INE or passport",

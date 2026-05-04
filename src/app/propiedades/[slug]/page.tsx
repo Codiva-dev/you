@@ -16,7 +16,6 @@ import {
 import { inferListingDisplayType } from "@/lib/catalog-filters";
 import { localeQuery } from "@/i18n/home";
 import { resolveMarketingLocale } from "@/lib/marketing-locale";
-import { appendContactParams } from "@/lib/contact-url";
 import { TEXT_LINK_INLINE } from "@/lib/link-styles";
 import { propertyGalleryImages } from "@/lib/property-media";
 import { publicSiteBaseUrl } from "@/lib/public-site-url";
@@ -60,19 +59,6 @@ function uniqueUrls(urls: (string | undefined)[]): string[] {
   return out;
 }
 
-function groupFeatures(property: FeaturedProperty, uncategorizedLabel: string): Map<string, string[]> {
-  const grouped = new Map<string, Set<string>>();
-  for (const f of property.ebFeatures ?? []) {
-    const cat = f.category.trim() || uncategorizedLabel;
-    const set = grouped.get(cat) ?? new Set<string>();
-    set.add(f.name.trim());
-    grouped.set(cat, set);
-  }
-  const out = new Map<string, string[]>();
-  for (const [cat, set] of grouped) out.set(cat, [...set].sort((a, b) => a.localeCompare(b)));
-  return out;
-}
-
 export default async function PropertyDetailPage({ params, searchParams }: PropertyDetailPageProps) {
   const [{ slug }, sp] = await Promise.all([params, searchParams ?? Promise.resolve(undefined)]);
   const locale = await resolveMarketingLocale(sp?.lang);
@@ -85,8 +71,6 @@ export default async function PropertyDetailPage({ params, searchParams }: Prope
   const q = localeQuery(locale);
   const copy = PROPERTY_DETAIL_COPY[locale];
   const catalogHref = `/propiedades${q}`;
-  const contactInterestHref = appendContactParams(`/contacto${q}`, { topic: "visita" });
-
   const propertyUrl = `${publicSiteBaseUrl()}/propiedades/${encodeURIComponent(slug)}${q}`;
   const whatsappHref = buildPropertyWhatsAppUrl({
     phoneHref: contact.phoneHref,
@@ -141,8 +125,6 @@ export default async function PropertyDetailPage({ params, searchParams }: Prope
   const badgeClass =
     "rounded-full border border-brand-border bg-brand-surface/80 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-muted";
 
-  const featuresGrouped = groupFeatures(property, copy.featuresUncategorized);
-
   return (
     <MarketingLayout locale={locale}>
       <div className="border-b border-brand-border bg-brand-bg px-4 py-10 sm:px-6 lg:px-8">
@@ -172,7 +154,17 @@ export default async function PropertyDetailPage({ params, searchParams }: Prope
             </div>
             <h1 className="font-heading text-3xl font-semibold tracking-tight text-brand-text sm:text-4xl">{property.title}</h1>
             <p className="font-heading text-2xl font-semibold text-brand-text">{property.price}</p>
-            <p className="text-sm leading-relaxed text-brand-muted">{property.address}</p>
+            <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:gap-4">
+              <p className="text-sm leading-relaxed text-brand-muted">{property.address}</p>
+              <a
+                href={mapsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`${TEXT_LINK_INLINE} shrink-0 text-sm font-semibold sm:text-right`}
+              >
+                {copy.openMaps}
+              </a>
+            </div>
           </header>
 
           {showOperationsBreakdown ? (
@@ -232,29 +224,6 @@ export default async function PropertyDetailPage({ params, searchParams }: Prope
             </section>
           ) : null}
 
-          {featuresGrouped.size > 0 ? (
-            <section className="space-y-6" aria-labelledby="prop-features-heading">
-              <h2 id="prop-features-heading" className="font-heading text-lg font-semibold text-brand-text">
-                {copy.featuresHeading}
-              </h2>
-              {[...featuresGrouped.entries()].map(([category, names]) => (
-                <div key={category} className="space-y-2">
-                  <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-muted">{category}</h3>
-                  <ul className="flex flex-wrap gap-2">
-                    {names.map((name) => (
-                      <li
-                        key={`${category}-${name}`}
-                        className="rounded-full border border-brand-border bg-brand-bg px-3 py-1.5 text-xs font-medium text-brand-text"
-                      >
-                        {name}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </section>
-          ) : null}
-
           {property.tagLabels?.length ? (
             <section aria-labelledby="prop-tags-heading">
               <h2 id="prop-tags-heading" className="font-heading text-lg font-semibold text-brand-text">
@@ -309,21 +278,6 @@ export default async function PropertyDetailPage({ params, searchParams }: Prope
             </section>
           ) : null}
 
-          <section aria-labelledby="prop-location-heading">
-            <h2 id="prop-location-heading" className="font-heading text-lg font-semibold text-brand-text">
-              {copy.locationHeading}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-brand-muted">{property.address}</p>
-            <a
-              href={mapsHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className={`${TEXT_LINK_INLINE} mt-3 inline-block text-sm font-semibold`}
-            >
-              {copy.openMaps}
-            </a>
-          </section>
-
           <div className="space-y-4 text-sm leading-relaxed text-brand-muted">
             {(property.description ?? copy.descriptionFallback).split(/\n\n+/).map((para, i) => (
               <p key={i} className="text-brand-text">
@@ -358,12 +312,6 @@ export default async function PropertyDetailPage({ params, searchParams }: Prope
                 {property.ctaLabel ?? copy.virtualTourCta}
               </a>
             ) : null}
-            <Link
-              href={contactInterestHref}
-              className="inline-flex min-h-[2.75rem] items-center justify-center rounded-full border border-brand-border bg-brand-bg px-6 text-sm font-semibold text-brand-text shadow-sm transition hover:border-brand-accent/40 hover:bg-brand-surface"
-            >
-              {copy.contactFormCta}
-            </Link>
           </div>
         </div>
       </div>

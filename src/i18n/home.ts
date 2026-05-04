@@ -1,9 +1,10 @@
 import type { Locale } from "@/i18n/types";
 
-/** Shared navigation item for header/footer anchors. */
+/** Navegación — enlace simple o grupo con subenlaces (p. ej. Real Estate). */
 export interface NavItem {
-  href: string;
   label: string;
+  href?: string;
+  children?: readonly NavItem[];
 }
 
 /** UI copy dictionary for the full home experience. */
@@ -36,6 +37,11 @@ export interface HomeCopy {
   };
   zones: {
     title: string;
+  };
+  /** Mapa del catálogo en inicio (debajo del hero). */
+  landingMap: {
+    title: string;
+    subtitle: string;
   };
   featured: {
     title: string;
@@ -91,6 +97,7 @@ export interface HomeCopy {
     phoneLabel: string;
     copyright: string;
     proposalLinkLabel: string;
+    teamLinkLabel: string;
     termsLinkLabel: string;
     privacyLinkLabel: string;
   };
@@ -108,17 +115,33 @@ export function homePath(locale: Locale): string {
 
 export function marketingNav(locale: Locale): NavItem[] {
   const q = localeQuery(locale);
-  const home = homePath(locale);
-  const labels =
-    locale === "es"
-      ? (["Nosotros", "Propiedades", "Contacto"] as const)
-      : (["About", "Properties", "Contact"] as const);
-
+  const es = locale === "es";
   return [
-    { href: `${home}#about`, label: labels[0] },
-    { href: `/propiedades${q}`, label: labels[1] },
-    { href: `/contacto${q}`, label: labels[2] },
+    {
+      label: "Real Estate",
+      children: [
+        { href: `/nosotros${q}`, label: es ? "Nosotros" : "About us" },
+        { href: `/propiedades${q}`, label: es ? "Propiedades" : "Properties" },
+        { href: `/nuestra-propuesta${q}`, label: es ? "Nuestra propuesta" : "Our proposal" },
+      ],
+    },
+    { href: `/construccion${q}`, label: es ? "Construcción" : "Construction" },
+    { href: `/contacto${q}`, label: es ? "Contacto" : "Contact" },
   ];
+}
+
+/** Enlaces planos para pie (submenús como filas independientes). */
+export function flattenNavItems(navItems: readonly NavItem[]): { href: string; label: string }[] {
+  const out: { href: string; label: string }[] = [];
+  for (const item of navItems) {
+    if (item.href) out.push({ href: item.href, label: item.label });
+    if (item.children) {
+      for (const ch of item.children) {
+        if (ch.href) out.push({ href: ch.href, label: ch.label });
+      }
+    }
+  }
+  return out;
 }
 
 export const HOME_COPY: Record<Locale, HomeCopy> = {
@@ -162,6 +185,10 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
     zones: {
       title:
         "Encuentra el inmueble que estás buscando en las zonas de mayor plusvalía de la ciudad.",
+    },
+    landingMap: {
+      title: "Portafolio en el mapa",
+      subtitle: "Ubicaciones aproximadas de inmuebles activos en CDMX. Explora el catálogo para filtrar y ver detalle.",
     },
     featured: {
       title: "Propiedades destacadas",
@@ -213,6 +240,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       phoneLabel: "Tel.",
       copyright: "Todos los derechos reservados.",
       proposalLinkLabel: "Nuestra propuesta",
+      teamLinkLabel: "Nuestro equipo",
       termsLinkLabel: "Términos y condiciones",
       privacyLinkLabel: "Aviso de privacidad",
     },
@@ -257,6 +285,10 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
     zones: {
       title:
         "Find the property you are looking for in the highest-value areas of the city.",
+    },
+    landingMap: {
+      title: "Portfolio on the map",
+      subtitle: "Approximate locations of active listings in Mexico City. Open the catalog to filter and view details.",
     },
     featured: {
       title: "Featured properties",
@@ -307,6 +339,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       phoneLabel: "Phone",
       copyright: "All rights reserved.",
       proposalLinkLabel: "Our proposal",
+      teamLinkLabel: "Our team",
       termsLinkLabel: "Terms & conditions",
       privacyLinkLabel: "Privacy notice",
     },

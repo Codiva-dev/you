@@ -67,10 +67,6 @@ export function PropertyVisitBooking({
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [docIne, setDocIne] = useState(false);
-  const [docAddress, setDocAddress] = useState(false);
-  const [docIncome, setDocIncome] = useState(false);
-  const [docNotes, setDocNotes] = useState("");
   const [acceptLegal, setAcceptLegal] = useState(false);
   const [hp, setHp] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -188,10 +184,6 @@ export function PropertyVisitBooking({
       setFormErr(copy.bookingErrValidation);
       return;
     }
-    if (!docIne && !docAddress && !docIncome) {
-      setFormErr(copy.bookingErrDocsPickOne);
-      return;
-    }
     if (!acceptLegal) {
       setFormErr(copy.bookingErrLegalAccept);
       return;
@@ -209,10 +201,10 @@ export function PropertyVisitBooking({
           guestEmail: email.trim(),
           guestPhone: phone.trim(),
           locale,
-          docIne,
-          docProofAddress: docAddress,
-          docProofIncome: docIncome,
-          docNotes: docNotes.trim(),
+          docIne: true,
+          docProofAddress: false,
+          docProofIncome: false,
+          docNotes: "",
           acceptTerms: true as const,
         }),
       });
@@ -222,8 +214,6 @@ export function PropertyVisitBooking({
           setFormErr(copy.bookingErrConflict);
           await fetchSlots({ resetWizard: false });
           setWizardStep(2);
-        } else if (data.code === "docs_required") {
-          setFormErr(copy.bookingErrDocsPickOne);
         } else if (data.code === "validation") {
           setFormErr(copy.bookingErrLegalAccept);
         } else {
@@ -236,10 +226,6 @@ export function PropertyVisitBooking({
       setName("");
       setEmail("");
       setPhone("");
-      setDocIne(false);
-      setDocAddress(false);
-      setDocIncome(false);
-      setDocNotes("");
       setAcceptLegal(false);
       await fetchSlots();
     } catch {
@@ -282,9 +268,6 @@ export function PropertyVisitBooking({
       </section>
     );
   }
-
-  const checkboxClass =
-    "mt-1 size-4 shrink-0 rounded border-brand-border text-brand-accent focus:ring-brand-accent";
 
   return (
     <section className="rounded-sm border border-brand-border bg-brand-surface/40 p-6 shadow-sm" aria-labelledby="booking-visita-heading">
@@ -426,29 +409,8 @@ export function PropertyVisitBooking({
               </div>
             </div>
 
-            <div className="rounded-sm border border-brand-border/70 bg-brand-bg/60 px-4 py-4">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-muted">{copy.bookingDocHeading}</p>
-              <p className="mt-2 text-xs leading-relaxed text-brand-muted">{copy.bookingDocLead}</p>
-              <ul className="mt-4 space-y-3">
-                <li>
-                  <label className="flex cursor-pointer items-start gap-3 text-sm text-brand-text">
-                    <input type="checkbox" checked={docIne} onChange={(e) => setDocIne(e.target.checked)} className={checkboxClass} />
-                    <span>{copy.bookingDocIne}</span>
-                  </label>
-                </li>
-                <li>
-                  <label className="flex cursor-pointer items-start gap-3 text-sm text-brand-text">
-                    <input type="checkbox" checked={docAddress} onChange={(e) => setDocAddress(e.target.checked)} className={checkboxClass} />
-                    <span>{copy.bookingDocAddressProof}</span>
-                  </label>
-                </li>
-                <li>
-                  <label className="flex cursor-pointer items-start gap-3 text-sm text-brand-text">
-                    <input type="checkbox" checked={docIncome} onChange={(e) => setDocIncome(e.target.checked)} className={checkboxClass} />
-                    <span>{copy.bookingDocIncomeProof}</span>
-                  </label>
-                </li>
-              </ul>
+            <div className="rounded-sm border border-brand-accent/25 bg-brand-accent/[0.06] px-4 py-4">
+              <p className="text-sm font-semibold leading-snug text-brand-text">{withYouWordmark(copy.bookingIdReminder)}</p>
             </div>
 
             <div>
@@ -491,18 +453,13 @@ export function PropertyVisitBooking({
 
             <div className="rounded-sm border border-brand-border/70 bg-brand-bg/40 px-4 py-4">
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-brand-muted">{copy.bookingAdditionalHeading}</p>
-              <label className="mt-3 block text-[11px] font-bold uppercase tracking-[0.14em] text-brand-muted">
-                {copy.bookingDocNotesLabel}
-                <textarea
-                  value={docNotes}
-                  onChange={(e) => setDocNotes(e.target.value)}
-                  rows={3}
-                  placeholder={copy.bookingDocNotesPlaceholder}
-                  className="mt-2 w-full rounded-sm border border-brand-border bg-brand-bg px-3 py-2 text-sm text-brand-text outline-none ring-brand-accent focus:border-brand-accent focus:ring-1"
-                />
-              </label>
               <label className="mt-4 flex cursor-pointer items-start gap-3 text-sm leading-snug text-brand-text">
-                <input type="checkbox" checked={acceptLegal} onChange={(e) => setAcceptLegal(e.target.checked)} className={checkboxClass} />
+                <input
+                  type="checkbox"
+                  checked={acceptLegal}
+                  onChange={(e) => setAcceptLegal(e.target.checked)}
+                  className="mt-1 size-4 shrink-0 rounded border-brand-border text-brand-accent focus:ring-brand-accent"
+                />
                 <span>
                   {copy.bookingLegalIntro}{" "}
                   <Link href={`/terminos${q}`} className="font-semibold text-brand-accent underline-offset-2 hover:underline">

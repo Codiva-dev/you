@@ -5,7 +5,7 @@ import { iconClasses } from "@/components/icons/SocialIcons";
 import { MARKETING_SOCIAL_LINKS } from "@/constants/marketing-social";
 import type { SiteContact } from "@/constants/site-contact";
 import { TEXT_LINK_INLINE } from "@/lib/link-styles";
-import { localeQuery, type HomeCopy, type NavItem } from "@/i18n/home";
+import { flattenNavItems, localeQuery, type HomeCopy, type NavItem } from "@/i18n/home";
 import type { Locale } from "@/i18n/types";
 
 interface SiteFooterProps {
@@ -23,6 +23,10 @@ const FOOTER_ASIDE_LINK =
  * Pie — tipografía clara, redes y navegación en ritmo de marca.
  */
 export function SiteFooter({ locale, navItems, footerCopy, contact }: SiteFooterProps) {
+  const q = localeQuery(locale);
+  const proposalHref = `/nuestra-propuesta${q}`;
+  const flatNav = flattenNavItems(navItems).filter((x) => x.href !== proposalHref);
+
   return (
     <footer className="relative mt-auto border-t border-brand-border bg-gradient-to-b from-brand-surface/90 via-brand-bg to-brand-bg text-brand-text">
       <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-accent/25 to-transparent" aria-hidden />
@@ -62,16 +66,19 @@ export function SiteFooter({ locale, navItems, footerCopy, contact }: SiteFooter
           </div>
 
           <nav className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:gap-x-10 sm:gap-y-3 lg:flex-col lg:items-end lg:gap-4" aria-label="Pie">
-            <Link href={`/nuestra-propuesta${localeQuery(locale)}`} className={FOOTER_ASIDE_LINK}>
+            <Link href={proposalHref} className={FOOTER_ASIDE_LINK}>
               {footerCopy.proposalLinkLabel}
             </Link>
-            <Link href={`/terminos${localeQuery(locale)}`} className={FOOTER_ASIDE_LINK}>
+            <Link href={`/equipo${q}`} className={FOOTER_ASIDE_LINK}>
+              {footerCopy.teamLinkLabel}
+            </Link>
+            <Link href={`/terminos${q}`} className={FOOTER_ASIDE_LINK}>
               {footerCopy.termsLinkLabel}
             </Link>
-            <Link href={`/privacidad${localeQuery(locale)}`} className={FOOTER_ASIDE_LINK}>
+            <Link href={`/privacidad${q}`} className={FOOTER_ASIDE_LINK}>
               {footerCopy.privacyLinkLabel}
             </Link>
-            {navItems.map((item) => (
+            {flatNav.map((item) => (
               <Link key={item.href} href={item.href} className={FOOTER_ASIDE_LINK}>
                 {item.label}
               </Link>
