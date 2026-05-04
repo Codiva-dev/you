@@ -107,5 +107,27 @@
         "description": "Search criteria, districts, and team workspace advisory."
       }
     ]
+  },
+  "homeCopyByLocale": {
+    "es": {
+      "about": {
+        "title": "Sobre nosotros",
+        "tagline": "Redefinir el sector inmobiliario",
+        "intro": [
+          "Con la experiencia de asesorar y acompañar a nuestros clientes durante los últimos 18 años, en YOU nos hemos empeñado en hacer tu experiencia lo más segura y eficiente posible.",
+          "Nuestra principal misión: cuidar tu patrimonio y el de los tuyos."
+        ],
+        "historyTitle": "La historia",
+        "history": [
+          "En 2019, con la firme convicción de ofrecer nuestros servicios a más clientes, nace YOU Soluciones Inmobiliarias.",
+          "Con miras puestas en ayudar a quienes nos proporcionan su confianza para vender, rentar o encontrar un nuevo espacio para su hogar, oficina o negocio, en YOU simplificamos procesos y asesoramos a nuestros clientes de forma humana y responsable.",
+          "Nuestro compromiso es ofrecerte los mejores recursos tecnológicos, mercadológicos y legales disponibles para lograr tus objetivos de forma eficiente.",
+          "Somos tu equipo, somos tus aliados, somos YOU."
+        ],
+        "teamTitle": "Nuestro equipo",
+        "clientsTitle": "Clientes",
+        "clientsSubtitle": "Estamos para acompañarte; agenda una llamada o contáctanos cuando lo necesites."
+      }
+    }
   }
 }
