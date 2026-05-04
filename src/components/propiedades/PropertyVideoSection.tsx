@@ -91,6 +91,9 @@ function VideoLinkCard({ url, copy }: { url: string; copy: DetailCopy }) {
 export function PropertyVideoSection({ urls, copy }: { urls: readonly string[]; copy: DetailCopy }) {
   if (!urls.length) return null;
 
+  const single = urls.length === 1;
+  const listClass = single ? "mt-5 flex justify-center" : "mt-5 grid gap-6 lg:grid-cols-2";
+
   return (
     <section
       className="rounded-sm border border-brand-border bg-brand-surface/40 p-6 shadow-[inset_0_1px_2px_rgba(0,0,0,0.03)]"
@@ -99,12 +102,11 @@ export function PropertyVideoSection({ urls, copy }: { urls: readonly string[]; 
       <h2 id="prop-videos-heading" className="font-heading text-lg font-semibold text-brand-text">
         {copy.videosHeading}
       </h2>
-      <p className="mt-1 max-w-2xl text-sm leading-relaxed text-brand-muted">{copy.videosIntro}</p>
-      <ul className="mt-5 grid gap-6 sm:grid-cols-1 lg:grid-cols-2">
+      <ul className={listClass}>
         {urls.map((url) => {
           const parsed = parseVideoUrl(url);
           return (
-            <li key={url} className="min-w-0">
+            <li key={url} className={single ? "w-full max-w-3xl min-w-0" : "min-w-0"}>
               {parsed.type === "youtube" || parsed.type === "vimeo" ? (
                 <VideoEmbedCard parsed={parsed} copy={copy} />
               ) : (

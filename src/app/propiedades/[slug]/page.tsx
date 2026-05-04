@@ -130,8 +130,11 @@ export default async function PropertyDetailPage({ params, searchParams }: Prope
     <MarketingLayout locale={locale}>
       <div className="border-b border-brand-border bg-brand-bg px-4 py-10 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-4xl space-y-10">
-          <nav className="text-sm font-semibold">
-            <Link href={catalogHref} className={TEXT_LINK_INLINE}>
+          <nav className="flex justify-center sm:justify-start" aria-label={locale === "en" ? "Breadcrumb" : "Navegación de contexto"}>
+            <Link
+              href={catalogHref}
+              className="inline-flex items-center justify-center rounded-full border border-brand-border/90 bg-brand-surface/90 px-5 py-2.5 text-center text-[11px] font-bold uppercase tracking-[0.14em] text-brand-text shadow-[0_1px_3px_rgba(0,0,0,0.06)] ring-1 ring-brand-border/40 transition hover:border-brand-accent/50 hover:bg-brand-accent/[0.08] hover:text-brand-accent-strong hover:ring-brand-accent/30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent"
+            >
               {copy.backCatalog}
             </Link>
           </nav>
