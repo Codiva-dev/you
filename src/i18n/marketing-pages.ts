@@ -522,7 +522,7 @@ export const PROPOSAL_PAGE_COPY: Record<
     ],
     officesNote:
       "Si buscas oficinas para tu equipo, también te acompañamos en las zonas corporativas más solicitadas.",
-    contactCta: "Hablar con YOU",
+    contactCta: "Habla con nosotros",
     catalogCta: "Ver propiedades",
   },
   en: {
@@ -539,7 +539,7 @@ export const PROPOSAL_PAGE_COPY: Record<
     ],
     officesNote:
       "Looking for office space? We also cover the city’s top corporate districts.",
-    contactCta: "Talk to YOU",
+    contactCta: "Talk to us",
     catalogCta: "View properties",
   },
 };

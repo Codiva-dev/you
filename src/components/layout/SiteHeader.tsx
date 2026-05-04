@@ -276,6 +276,11 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     <>
       <div className="shrink-0" style={{ height: headerSpacerPx }} aria-hidden />
       <div ref={chromeStackRef} className="fixed top-0 left-0 right-0 z-50 flex flex-col">
+        {isHome ? (
+          <div className="relative z-[30] w-full shrink-0">
+            <HomeStickyTickerBar />
+          </div>
+        ) : null}
         <div
           className={`border-b border-brand-border/70 bg-brand-bg/90 shadow-[0_4px_20px_-10px_rgba(47,46,46,0.09)] transition-transform duration-300 ease-out motion-reduce:transition-none ${navRowSlideClass}`}
         >
@@ -421,11 +426,6 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
         </div>
           </div>
         </div>
-        {isHome ? (
-          <div className="relative z-[1] w-full shrink-0">
-            <HomeStickyTickerBar />
-          </div>
-        ) : null}
       </div>
       {mobileOverlayRoot ? createPortal(mobileNavPanel, mobileOverlayRoot) : null}
     </>

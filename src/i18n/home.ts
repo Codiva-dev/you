@@ -152,12 +152,11 @@ export function flattenNavItems(navItems: readonly NavItem[]): { href: string; l
 export const HOME_COPY: Record<Locale, HomeCopy> = {
   es: {
     hero: {
-      announcement:
-        "¿Buscas alojamiento o tu próxima inversión inmobiliaria en México? Haz clic aquí",
+      announcement: "¿Buscas alojamiento o tu próxima inversión inmobiliaria en México?",
       title: "Encuentra el lugar perfecto para ti",
       subtitle: "Servicio profesional inmobiliario con sentido humano",
       primaryCta: "Ver propiedades",
-      secondaryCta: "Contactar asesor",
+      secondaryCta: "Contáctanos",
       imageBadge: "Venta y renta · CDMX",
     },
     modal: {
@@ -270,12 +269,11 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
   },
   en: {
     hero: {
-      announcement:
-        "Looking for accommodation or your next real estate investment in Mexico? Click here",
+      announcement: "Looking for accommodation or your next real estate investment in Mexico?",
       title: "Find the perfect spot for YOU",
       subtitle: "Professional real estate service with a human approach",
       primaryCta: "View properties",
-      secondaryCta: "Contact an advisor",
+      secondaryCta: "Contact us",
       imageBadge: "Sales and rentals · Mexico City",
     },
     modal: {
