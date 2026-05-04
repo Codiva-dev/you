@@ -32,14 +32,12 @@ function scrollToSectionHash(hash: string) {
 
 const SCROLL_TOP_SHOW_PX = 36;
 const SCROLL_DELTA_PX = 10;
-/** En false el navbar no se oculta al hacer scroll; evita que la franja ticker se pierda con el gesto de colapso. */
-const NAV_COLLAPSE_ON_SCROLL = false;
-
 /**
  * Fixed header + spacer (altura medida) — pill nav desktop, drawer móvil; sin blur en barra.
- * Navbar y ticker son `position: fixed` independientes; el nav (`z-40`) queda por encima del ticker (`z-30`) para que los submenús no queden tapados.
- * El colapso del nav al hacer scroll está desactivado (`NAV_COLLAPSE_ON_SCROLL`) para que el ticker no desaparezca con ese gesto.
- * Overlay en `#marketing-mobile-menu-host`; navbar usable (logo, idioma, hamburguesa).
+ * Navbar y ticker son `position: fixed` por separado: al hacer scroll hacia abajo el nav se pliega (`-translate-y-full`)
+ * y el ticker sube a `top: 0` para seguir visible. El nav (`z-40`) queda por encima del ticker (`z-30`) para los submenús.
+ * Requiere que ningún ancestro del layout aplique `transform` a toda la página (p. ej. animación solo con opacidad en `page-transition-shell`).
+ * Overlay en `#marketing-mobile-menu-host`; con menú móvil abierto no se oculta el nav.
  */
 export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const pathname = usePathname();
@@ -81,10 +79,6 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   }, [pathname]);
 
   useEffect(() => {
-    if (!NAV_COLLAPSE_ON_SCROLL) {
-      setNavHiddenByScroll(false);
-      return;
-    }
     if (mobileOpen) {
       setNavHiddenByScroll(false);
       return;
