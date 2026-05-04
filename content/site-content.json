@@ -107,5 +107,27 @@
         "description": "Search criteria, districts, and team workspace advisory."
       }
     ]
+  },
+  "homeCopyByLocale": {
+    "en": {
+      "about": {
+        "title": "About us",
+        "tagline": "Redefining real estate",
+        "intro": [
+          "Drawing on more than 18 years advising and guiding clients, at YOU we strive to make your experience as safe and efficient as possible.",
+          "Our core mission: protecting your assets and those of your family."
+        ],
+        "historyTitle": "Our story",
+        "history": [
+          "In 2019, with a firm commitment to serve more clients, YOU Soluciones Inmobiliarias was born.",
+          "Focused on helping everyone who trusts us to sell, lease, or find a new space for home, office, or business, we simplify processes and advise with a human, responsible approach.",
+          "We commit to bringing you the best technological, market, and legal resources available to achieve your goals efficiently.",
+          "We are your team, we are your allies, we are YOU."
+        ],
+        "teamTitle": "Our team",
+        "clientsTitle": "Clients",
+        "clientsSubtitle": "We are here to guide you — schedule a call or write to us anytime."
+      }
+    }
   }
 }
