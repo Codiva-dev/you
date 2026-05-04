@@ -35,7 +35,7 @@ const SCROLL_DELTA_PX = 10;
 
 /**
  * Fixed header + spacer (altura medida) — pill nav desktop, drawer móvil; sin blur en barra.
- * Scroll abajo oculta solo la fila del logo/nav; la franja ticker debajo permanece visible en todas las rutas marketing.
+ * Navbar y ticker son `position: fixed` independientes (sin compartir `transform`): al ocultar el nav al hacer scroll, el ticker baja a `top: 0` y sigue visible; el nav queda por encima (`z-40`) del ticker (`z-30`) para que los submenús no queden tapados.
  * Scroll arriba revela de nuevo la barra. Con menú móvil abierto no se oculta.
  * Overlay en `#marketing-mobile-menu-host`; navbar usable (logo, idioma, hamburguesa).
  */
@@ -43,24 +43,35 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileOverlayRoot, setMobileOverlayRoot] = useState<HTMLElement | null>(null);
-  const chromeStackRef = useRef<HTMLDivElement>(null);
+  const navChromeRef = useRef<HTMLDivElement>(null);
+  const tickerChromeRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
-  const [headerSpacerPx, setHeaderSpacerPx] = useState(0);
+  const [chromeHeights, setChromeHeights] = useState({ nav: 0, ticker: 0 });
   const [navHiddenByScroll, setNavHiddenByScroll] = useState(false);
 
   useLayoutEffect(() => {
-    const el = chromeStackRef.current;
-    if (!el) return;
-    const measure = () => setHeaderSpacerPx(el.offsetHeight);
+    const navEl = navChromeRef.current;
+    const tickEl = tickerChromeRef.current;
+    const measure = () => {
+      setChromeHeights({
+        nav: navEl?.offsetHeight ?? 0,
+        ticker: tickEl?.offsetHeight ?? 0,
+      });
+    };
     measure();
     if (typeof ResizeObserver === "undefined") {
       window.addEventListener("resize", measure);
       return () => window.removeEventListener("resize", measure);
     }
     const ro = new ResizeObserver(() => measure());
-    ro.observe(el);
+    if (navEl) ro.observe(navEl);
+    if (tickEl) ro.observe(tickEl);
     return () => ro.disconnect();
   }, [pathname, navHiddenByScroll, mobileOpen]);
+
+  const navBarHidden = navHiddenByScroll && !mobileOpen;
+  const headerSpacerPx = navBarHidden ? chromeHeights.ticker : chromeHeights.nav + chromeHeights.ticker;
+  const tickerTopPx = navBarHidden ? 0 : chromeHeights.nav;
 
   useEffect(() => {
     lastScrollY.current = window.scrollY;
@@ -266,18 +277,18 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     </div>
   );
 
-  const navRowSlideClass =
-    navHiddenByScroll && !mobileOpen
-      ? "pointer-events-none absolute inset-x-0 top-0 z-[2] -translate-y-full motion-reduce:transform-none motion-reduce:pointer-events-auto"
-      : "relative z-[2]";
+  const navSlideClass =
+    navBarHidden
+      ? "pointer-events-none -translate-y-full motion-reduce:translate-y-0 motion-reduce:pointer-events-auto"
+      : "translate-y-0";
 
   return (
     <>
       <div className="shrink-0" style={{ height: headerSpacerPx }} aria-hidden />
-      <div ref={chromeStackRef} className="fixed top-0 left-0 right-0 z-50 flex flex-col">
-        <div
-          className={`border-b border-brand-border/70 bg-brand-bg/90 shadow-[0_4px_20px_-10px_rgba(47,46,46,0.09)] transition-transform duration-300 ease-out motion-reduce:transition-none ${navRowSlideClass}`}
-        >
+      <div
+        ref={navChromeRef}
+        className={`fixed left-0 right-0 top-0 z-[40] border-b border-brand-border/70 bg-brand-bg/90 shadow-[0_4px_20px_-10px_rgba(47,46,46,0.09)] transition-transform duration-300 ease-out motion-reduce:transition-none ${navSlideClass}`}
+      >
           <div className="relative mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-1 sm:px-5 lg:gap-5 lg:px-6 xl:max-w-5xl">
         <Link
           href={homePath(locale)}
@@ -420,9 +431,12 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
         </div>
           </div>
         </div>
-        <div className="relative z-[25] w-full shrink-0">
-          <HomeStickyTickerBar />
-        </div>
+      <div
+        ref={tickerChromeRef}
+        className="fixed left-0 right-0 z-[30] transition-[top] duration-300 ease-out motion-reduce:transition-none"
+        style={{ top: tickerTopPx }}
+      >
+        <HomeStickyTickerBar />
       </div>
       {mobileOverlayRoot ? createPortal(mobileNavPanel, mobileOverlayRoot) : null}
     </>

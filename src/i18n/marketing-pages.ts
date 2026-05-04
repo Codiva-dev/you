@@ -209,8 +209,16 @@ export const PROPERTY_DETAIL_COPY: Record<
     featuresUncategorized: string;
     tagsHeading: string;
     videosHeading: string;
+    /** Línea bajo el título de la sección de videos en ficha. */
+    videosIntro: string;
     documentsHeading: string;
     videoOpenLabel: string;
+    /** Enlace bajo reproductores embebidos (YouTube / Vimeo). */
+    videoOpenNewTab: string;
+    videoProviderYoutube: string;
+    videoProviderVimeo: string;
+    /** Rótulo para enlaces de video no embebibles. */
+    videoExternalHeading: string;
     agentHeading: string;
     badgeForeclosure: string;
     locationHeading: string;
@@ -307,8 +315,13 @@ export const PROPERTY_DETAIL_COPY: Record<
     featuresUncategorized: "General",
     tagsHeading: "Etiquetas",
     videosHeading: "Videos",
+    videosIntro: "Reproductor integrado cuando el enlace es de YouTube o Vimeo; el resto se abre en una pestaña nueva.",
     documentsHeading: "Documentos",
     videoOpenLabel: "Ver video",
+    videoOpenNewTab: "Abrir en nueva pestaña",
+    videoProviderYoutube: "YouTube",
+    videoProviderVimeo: "Vimeo",
+    videoExternalHeading: "Enlace de video",
     agentHeading: "Agente",
     badgeForeclosure: "Remate",
     locationHeading: "Ubicación",
@@ -401,8 +414,13 @@ export const PROPERTY_DETAIL_COPY: Record<
     featuresUncategorized: "General",
     tagsHeading: "Tags",
     videosHeading: "Videos",
+    videosIntro: "Embedded player for YouTube or Vimeo links; other URLs open in a new tab.",
     documentsHeading: "Documents",
     videoOpenLabel: "Watch video",
+    videoOpenNewTab: "Open in new tab",
+    videoProviderYoutube: "YouTube",
+    videoProviderVimeo: "Vimeo",
+    videoExternalHeading: "Video link",
     agentHeading: "Agent",
     badgeForeclosure: "Foreclosure",
     locationHeading: "Location",

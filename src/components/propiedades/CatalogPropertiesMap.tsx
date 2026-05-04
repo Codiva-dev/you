@@ -4,6 +4,7 @@ import L from "leaflet";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { CatalogProperty } from "@/data/catalog-properties";
+import { propertyCoverImage } from "@/lib/property-media";
 import { catalogDetailSegmentHref, catalogPropertySegment } from "@/lib/property-routes";
 import type { Locale } from "@/i18n/types";
 
@@ -107,6 +108,14 @@ export function CatalogPropertiesMap({
     return [...new Set(listings.map((p) => catalogPropertySegment(p)))].sort().join("|");
   }, [listings]);
 
+  const listingBySegment = useMemo(() => {
+    const m = new Map<string, CatalogProperty>();
+    for (const p of listings) {
+      m.set(catalogPropertySegment(p), p);
+    }
+    return m;
+  }, [listings]);
+
   useEffect(() => {
     let cancelled = false;
     if (!listings.length) {
@@ -189,6 +198,8 @@ export function CatalogPropertiesMap({
     }
     for (const pt of points) {
       const href = catalogDetailSegmentHref(locale, pt.segment);
+      const listing = listingBySegment.get(pt.segment);
+      const cover = listing ? propertyCoverImage(listing) : undefined;
       const marker = L.circleMarker([pt.lat, pt.lng], {
         radius: 8,
         color: "#1a1e61",
@@ -196,7 +207,18 @@ export function CatalogPropertiesMap({
         fillColor: "#55607a",
         fillOpacity: 0.92,
       });
-      marker.bindPopup(`<a href="${escapeHtml(href)}" style="font-weight:600">${escapeHtml(pt.title)}</a>`);
+      const popupHtml = cover
+        ? `<a href="${escapeHtml(href)}" style="display:block;width:168px;text-decoration:none;outline:none" class="catalog-map-popup-card">
+             <span style="display:block;overflow:hidden;border-radius:10px;border:1px solid #dfe2ea;background:#f4f5f9">
+               <img src="${escapeHtml(cover)}" alt="${escapeHtml(pt.title)}" width="168" height="105" style="display:block;width:168px;height:105px;object-fit:cover" loading="lazy" decoding="async" referrerpolicy="no-referrer-when-downgrade" />
+             </span>
+           </a>`
+        : `<a href="${escapeHtml(href)}" style="display:block;max-width:200px;font-weight:600;font-size:13px;line-height:1.35">${escapeHtml(pt.title)}</a>`;
+      marker.bindPopup(popupHtml, {
+        minWidth: cover ? 188 : 120,
+        maxWidth: 220,
+        className: "catalog-map-property-popup",
+      });
       marker.addTo(group);
     }
     if (points.length === 1) {
@@ -208,7 +230,7 @@ export function CatalogPropertiesMap({
     if (focusBounds.isValid()) {
       map.fitBounds(focusBounds, { padding: [28, 28], maxZoom: 15 });
     }
-  }, [mapReady, locale, points]);
+  }, [mapReady, locale, points, listingBySegment]);
 
   if (!listings.length) {
     return null;

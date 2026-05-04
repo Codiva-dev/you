@@ -6,6 +6,7 @@ import { withYouWordmark } from "@/components/brand/you-wordmark";
 import { MarketingLayout } from "@/components/layout/MarketingLayout";
 import { ListingTypeBadge } from "@/components/propiedades/ListingTypeBadge";
 import { PropertyImageGallery } from "@/components/propiedades/PropertyImageGallery";
+import { PropertyVideoSection } from "@/components/propiedades/PropertyVideoSection";
 import { PropertyVisitBooking } from "@/components/propiedades/PropertyVisitBooking";
 import {
   CATALOG_PAGE_COPY,
@@ -239,23 +240,7 @@ export default async function PropertyDetailPage({ params, searchParams }: Prope
             </section>
           ) : null}
 
-          {property.videoUrls?.length ? (
-            <section aria-labelledby="prop-videos-heading">
-              <h2 id="prop-videos-heading" className="font-heading text-lg font-semibold text-brand-text">
-                {copy.videosHeading}
-              </h2>
-              <ul className="mt-3 space-y-2">
-                {property.videoUrls.map((url, i) => (
-                  <li key={`${url}-${i}`}>
-                    <a href={url} target="_blank" rel="noopener noreferrer" className={`${TEXT_LINK_INLINE} text-sm font-semibold`}>
-                      {copy.videoOpenLabel}
-                      {property.videoUrls!.length > 1 ? ` · ${i + 1}` : ""}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
+          {property.videoUrls?.length ? <PropertyVideoSection urls={property.videoUrls} copy={copy} /> : null}
 
           {pdfDocuments.length > 0 ? (
             <section aria-labelledby="prop-docs-heading">

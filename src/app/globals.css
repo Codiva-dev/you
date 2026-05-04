@@ -83,6 +83,11 @@ body {
   }
 }
 
+/** Leaflet — popups del mapa con foto (CatalogPropertiesMap) */
+.catalog-map-property-popup .leaflet-popup-content {
+  margin: 10px 12px 12px;
+}
+
 ::selection {
   background-color: rgba(26, 30, 97, 0.2);
   color: var(--foreground);
