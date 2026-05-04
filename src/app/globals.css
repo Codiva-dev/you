@@ -57,22 +57,6 @@ body {
   }
 }
 
-@keyframes home-ticker-marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-.home-ticker-track {
-  animation: home-ticker-marquee 32s linear infinite;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home-ticker-track {
-    animation: none;
-  }
-}
-
 /** Timeline «Nosotros» — entrada al entrar en viewport */
 .about-milestone {
   opacity: 0;

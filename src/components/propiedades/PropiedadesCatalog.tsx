@@ -8,7 +8,6 @@ import { useSiteContentEditOptional } from "@/components/admin/site-content-edit
 import type { CatalogProperty } from "@/data/catalog-properties";
 import { filterCatalogProperties, inferListingDisplayType, normalizeCatalogFeatureKey } from "@/lib/catalog-filters";
 import { ListingTypeBadge } from "@/components/propiedades/ListingTypeBadge";
-import { CatalogPropertiesMap } from "@/components/propiedades/CatalogPropertiesMap";
 import { distinctCatalogZoneFilterKeys } from "@/lib/catalog-zone-filter";
 import { catalogPageHref, type CatalogQueryFilters, type ListingTypeFilter } from "@/lib/catalog-query";
 import { CATALOG_PAGE_COPY } from "@/i18n/marketing-pages";
@@ -552,22 +551,6 @@ export function PropiedadesCatalog({
           </div>
         </details>
       </section>
-
-      {filtered.length > 0 ? (
-        <div className="space-y-2">
-          <h2 className="font-heading text-lg font-semibold tracking-tight text-brand-text">{copy.mapHeading}</h2>
-          <CatalogPropertiesMap
-            locale={locale}
-            listings={filtered}
-            copy={{
-              mapEmpty: copy.mapEmpty,
-              mapError: copy.mapError,
-              mapHint: copy.mapHint,
-              mapLoading: copy.mapLoading,
-            }}
-          />
-        </div>
-      ) : null}
 
       <p className="text-center text-sm font-medium text-brand-muted sm:text-left">{countCaption}</p>
 

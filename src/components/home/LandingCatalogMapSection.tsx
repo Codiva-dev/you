@@ -25,13 +25,18 @@ export function LandingCatalogMapSection({
 
   return (
     <section
-      className="border-b border-brand-border bg-gradient-to-b from-brand-surface/35 via-brand-bg to-brand-bg py-12 sm:py-16"
+      className="border-b border-brand-border bg-gradient-to-b from-brand-surface/35 via-brand-bg to-brand-bg py-16 sm:py-20 md:py-24"
       aria-labelledby="landing-map-heading"
     >
-      <div className="mx-auto max-w-6xl space-y-8 px-4 sm:px-6 lg:px-8">
-        <h2 id="landing-map-heading" className="font-heading text-2xl font-semibold tracking-tight text-brand-text sm:text-3xl">
-          {title}
-        </h2>
+      <div className="mx-auto max-w-6xl space-y-12 px-4 sm:px-6 lg:px-8">
+        <div className="space-y-2">
+          <h2
+            id="landing-map-heading"
+            className="font-heading text-xl font-semibold uppercase tracking-wide text-brand-text sm:text-2xl"
+          >
+            {title}
+          </h2>
+        </div>
         <CatalogPropertiesMap
           locale={locale}
           listings={listings}

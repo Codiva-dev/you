@@ -32,7 +32,8 @@ function MilestoneCard({ milestone, staggerIndex }: { milestone: AboutHistoryMil
       ([e]) => {
         if (e.isIntersecting) {
           el.classList.add("about-milestone--inview");
-          obs.disconnect();
+        } else {
+          el.classList.remove("about-milestone--inview");
         }
       },
       { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
