@@ -42,6 +42,79 @@ function normalizeTickerPromoLines(lines: readonly string[]): string[] {
   return out;
 }
 
+function normOneLine(s: string): string {
+  return s.trim().replace(/\s+/g, " ");
+}
+
+/** Quita textos de CTA que a veces se pegaban al chip del ticker (no deben formar parte del mensaje). */
+function stripTickerClickBait(s: string): string {
+  return normOneLine(
+    s.replace(/\s*(Haz clic aquí|Da clic aquí|Click here)\s*/gi, " ").replace(/\s{2,}/g, " "),
+  );
+}
+
+/**
+ * Antes el ticker podía venir como un solo string: promo antigua + "Haz clic aquí" + pregunta de propietarios sin espacio (`?¿`).
+ * Separamos en frases; el mensaje de propietarios no debe quedar aquí (va en `owner.title` en la 3.ª rotación).
+ */
+function splitGluedTickerBlob(segment: string, locale: Locale): string[] {
+  let t = stripTickerClickBait(segment);
+  if (!t) return [];
+
+  if (locale === "es") {
+    return t
+      .split(/(?<=\?)(?=¿)/)
+      .map((x) => normOneLine(x))
+      .filter(Boolean);
+  }
+
+  return t
+    .split(/(?<=\?)\s*(?=Do you want to sell or rent)/i)
+    .map((x) => normOneLine(x))
+    .filter(Boolean);
+}
+
+/** Frase única antigua "alojamiento o… inversión…" → dos promos al catálogo actuales. */
+function expandLegacyDualCatalogQuestion(line: string, locale: Locale): string[] {
+  const t = normOneLine(line);
+  if (!t) return [];
+  if (locale === "es") {
+    if (/¿Buscas alojamiento o tu próxima inversión inmobiliaria en México\?/i.test(t) && t.length < 160) {
+      return ["¿Buscas alojamiento en México?", "¿Buscas tu próxima inversión inmobiliaria en México?"];
+    }
+  } else if (/Looking for accommodation or your next real estate investment in Mexico\?/i.test(t) && t.length < 180) {
+    return ["Looking for accommodation in Mexico?", "Looking for your next real estate investment in Mexico?"];
+  }
+  return [t];
+}
+
+function repairTickerPromoLines(lines: readonly string[], locale: Locale, ownerTitle: string): string[] {
+  const ownerNorm = normOneLine(ownerTitle);
+  const out: string[] = [];
+
+  for (const raw of lines) {
+    const chunk = String(raw ?? "").trim();
+    if (!chunk) continue;
+    const glued = splitGluedTickerBlob(chunk, locale);
+    const pieces = glued.length ? glued : [stripTickerClickBait(chunk)];
+
+    for (const piece of pieces) {
+      if (!piece) continue;
+      const expanded = expandLegacyDualCatalogQuestion(piece, locale);
+      for (const ex of expanded) {
+        const sub = splitConcatenatedQuestionPhrases(ex);
+        for (const s of sub) {
+          const n = normOneLine(s);
+          if (!n || n === ownerNorm) continue;
+          out.push(n);
+        }
+      }
+    }
+  }
+
+  return out;
+}
+
 export function mergeSiteContact(file: SiteContentFile): SiteContact {
   return {
     addressLine: file.contact?.addressLine ?? SITE_CONTACT.addressLine,
@@ -91,7 +164,16 @@ export function mergeHomeCopy(locale: Locale, base: HomeCopy, file: SiteContentF
     tickerLines = normalizeTickerPromoLines(tickerLines);
   }
 
-  out = { ...out, hero: { ...out.hero, tickerPromoLines: tickerLines } };
+  let repaired = repairTickerPromoLines(tickerLines, locale, out.owner.title);
+  if (!repaired.length) {
+    repaired = repairTickerPromoLines(
+      normalizeTickerPromoLines([...base.hero.tickerPromoLines]),
+      locale,
+      out.owner.title,
+    );
+  }
+
+  out = { ...out, hero: { ...out.hero, tickerPromoLines: repaired } };
   return out;
 }
 
