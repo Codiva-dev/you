@@ -37,15 +37,32 @@ export function mergeHomeCopy(locale: Locale, base: HomeCopy, file: SiteContentF
   if (taglineOverride) {
     out = { ...out, footer: { ...out.footer, tagline: taglineOverride } };
   }
-  /**
-   * `heroAnnouncement` es atajo por idioma; si en `homeCopyByLocale` hay `hero.announcement`, gana el structured patch
-   * (coherente con el drawer de edición).
-   */
-  const structuredAnnouncement = file.homeCopyByLocale?.[locale]?.hero?.announcement;
-  const hasStructuredAnnouncement = typeof structuredAnnouncement === "string" && structuredAnnouncement.trim().length > 0;
-  if (announcementOverride && !hasStructuredAnnouncement) {
-    out = { ...out, hero: { ...out.hero, announcement: announcementOverride } };
+
+  const heroPatch = file.homeCopyByLocale?.[locale]?.hero as Record<string, unknown> | undefined;
+  const patchTicker = heroPatch?.tickerPromoLines;
+  const hasPatchTicker =
+    Array.isArray(patchTicker) && (patchTicker as unknown[]).some((x) => String(x ?? "").trim().length > 0);
+  const patchLegacyAnnouncement = typeof heroPatch?.announcement === "string" && heroPatch.announcement.trim().length > 0;
+
+  let tickerLines: string[] = [];
+  if (hasPatchTicker) {
+    tickerLines = (patchTicker as unknown[]).map((x) => String(x).trim()).filter(Boolean);
+  } else if (patchLegacyAnnouncement) {
+    tickerLines = [String(heroPatch!.announcement).trim()];
+  } else if (announcementOverride) {
+    tickerLines = announcementOverride
+      .split("\n")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    if (!tickerLines.length) tickerLines = [announcementOverride];
   }
+
+  if (!tickerLines.length) {
+    const merged = out.hero.tickerPromoLines;
+    tickerLines = merged?.length ? [...merged] : [...base.hero.tickerPromoLines];
+  }
+
+  out = { ...out, hero: { ...out.hero, tickerPromoLines: tickerLines } };
   return out;
 }
 

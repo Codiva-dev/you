@@ -14,7 +14,7 @@ export const SECTION_EDIT_META: Record<string, { title: string; fields: SectionF
   hero: {
     title: "Inicio (hero)",
     fields: [
-      { section: "hero", key: "announcement", label: "Aviso (chip)", multiline: true },
+      { section: "hero", key: "tickerPromoLines", label: "Ticker · frases al catálogo (una línea = un mensaje)", lines: true },
       { section: "hero", key: "title", label: "Título (SEO / lector de pantalla)" },
       { section: "hero", key: "subtitle", label: "Subtítulo (SEO / lector de pantalla)", multiline: true },
       { section: "hero", key: "primaryCta", label: "Botón principal" },

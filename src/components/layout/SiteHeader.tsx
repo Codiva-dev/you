@@ -179,7 +179,7 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const mobileNavPanel = (
     <div
       id="mobile-nav-panel"
-      className={`absolute inset-0 z-[30] lg:hidden ${mobileOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+      className={`absolute inset-0 z-0 lg:hidden ${mobileOpen ? "pointer-events-auto" : "pointer-events-none"}`}
       aria-hidden={!mobileOpen}
     >
       <button

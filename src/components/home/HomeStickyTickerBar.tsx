@@ -36,10 +36,12 @@ export function HomeStickyTickerBar() {
   const catalogHref = `/propiedades${q}`;
   const proposalHref = `/nuestra-propuesta${q}`;
 
-  const items = [
-    { href: catalogHref, label: copy.hero.announcement },
-    { href: proposalHref, label: copy.owner.title },
-  ] as const;
+  const promoItems = copy.hero.tickerPromoLines.map((label, i) => ({
+    key: `catalog-${i}`,
+    href: catalogHref,
+    label,
+  }));
+  const items = [...promoItems, { key: "owner", href: proposalHref, label: copy.owner.title }];
 
   const [active, setActive] = useState(0);
   const n = items.length;
@@ -50,7 +52,7 @@ export function HomeStickyTickerBar() {
       setActive((i) => (i + 1) % n);
     }, ROTATE_MS);
     return () => window.clearInterval(id);
-  }, [copy.hero.announcement, copy.owner.title, n]);
+  }, [copy.hero.tickerPromoLines, copy.owner.title, n]);
 
   const goPrev = () => setActive((i) => (i + n - 1) % n);
   const goNext = () => setActive((i) => (i + 1) % n);
@@ -80,7 +82,7 @@ export function HomeStickyTickerBar() {
             const isOn = i === active;
             return (
               <Link
-                key={item.href}
+                key={item.key}
                 href={item.href}
                 className={`${pillClass} absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 ${
                   isOn ? "z-10 opacity-100" : "z-0 opacity-0 pointer-events-none"

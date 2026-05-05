@@ -17,7 +17,8 @@ export interface AboutHistoryMilestone {
 /** UI copy dictionary for the full home experience. */
 export interface HomeCopy {
   hero: {
-    announcement: string;
+    /** Mensajes rotativos del ticker (enlace a catálogo). */
+    tickerPromoLines: readonly string[];
     title: string;
     subtitle: string;
     primaryCta: string;
@@ -152,7 +153,7 @@ export function flattenNavItems(navItems: readonly NavItem[]): { href: string; l
 export const HOME_COPY: Record<Locale, HomeCopy> = {
   es: {
     hero: {
-      announcement: "¿Buscas alojamiento o tu próxima inversión inmobiliaria en México?",
+      tickerPromoLines: ["¿Buscas alojamiento en México?", "¿Buscas tu próxima inversión inmobiliaria en México?"],
       title: "Encuentra el lugar perfecto para ti",
       subtitle: "Servicio profesional inmobiliario con sentido humano",
       primaryCta: "Ver propiedades",
@@ -269,7 +270,10 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
   },
   en: {
     hero: {
-      announcement: "Looking for accommodation or your next real estate investment in Mexico?",
+      tickerPromoLines: [
+        "Looking for accommodation in Mexico?",
+        "Looking for your next real estate investment in Mexico?",
+      ],
       title: "Find the perfect spot for YOU",
       subtitle: "Professional real estate service with a human approach",
       primaryCta: "View properties",

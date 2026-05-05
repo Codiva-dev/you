@@ -18,10 +18,6 @@ function readField(
   fieldKey: string,
   working: SiteContentFile,
 ): string {
-  if (section === "hero" && fieldKey === "announcement") {
-    return mergeHomeCopy(locale, HOME_COPY[locale], working).hero.announcement;
-  }
-
   const defaults = HOME_COPY[locale][section];
   const defRec = typeof defaults === "object" && defaults !== null ? (defaults as Record<string, unknown>) : {};
   const patchRoot = (working.homeCopyByLocale?.[locale] ?? {}) as Record<string, unknown>;

@@ -63,7 +63,7 @@ export function MarketingPageFrame({
       <div className="relative z-0 flex min-h-0 flex-1 flex-col">
         <div
           id={MARKETING_MOBILE_MENU_HOST_ID}
-          className="pointer-events-none absolute inset-0 z-[25] lg:hidden"
+          className="pointer-events-none fixed inset-0 z-[38] lg:hidden"
           aria-hidden
         />
         <main className="relative z-10 flex-1">{children}</main>
