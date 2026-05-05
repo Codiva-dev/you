@@ -143,7 +143,14 @@ function ebFeaturesList(raw: Record<string, unknown>): { category: string; name:
 function tagStrings(raw: Record<string, unknown>): string[] {
   const arr = raw.tags;
   if (!Array.isArray(arr)) return [];
-  return arr.map((t) => (typeof t === "string" ? t.trim() : "")).filter(Boolean);
+  return arr
+    .map((t) => {
+      if (typeof t === "string") return t.replace(/\s+/g, " ").trim();
+      const o = asRecord(t);
+      const name = o ? str(o.name) ?? str(o.label) : undefined;
+      return name ? name.replace(/\s+/g, " ").trim() : "";
+    })
+    .filter(Boolean);
 }
 
 function operationFormattedAmount(o: EbOperation): string | undefined {

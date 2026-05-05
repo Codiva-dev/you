@@ -8,7 +8,6 @@ import { logoutAdmin } from "@/app/admin/actions";
 import { saveSiteContent } from "@/app/actions/site-content";
 import { AdminEditDrawer } from "@/components/admin/admin-edit-drawer";
 import type { CatalogProperty } from "@/data/catalog-properties";
-import { homePath } from "@/i18n/home";
 import type { Locale } from "@/i18n/types";
 import type { SiteContentFile } from "@/lib/site-content/types";
 
@@ -61,7 +60,6 @@ function SiteAdminToolbar({
   const ctx = useContext(SiteContentEditContext);
   if (!ctx) return null;
   const { dirty, discard, save, saving, saveError, marketingLocale } = ctx;
-  const siteHomeHref = homePath(marketingLocale);
 
   return (
     <>
@@ -96,15 +94,6 @@ function SiteAdminToolbar({
         <div className="mx-auto flex max-w-6xl flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-stretch sm:justify-between sm:gap-x-6 sm:gap-y-3">
           <div className="flex min-w-0 flex-col gap-2 sm:max-w-[14rem]">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand-accent-strong">Admin</p>
-            <Link
-              href={siteHomeHref}
-              className="inline-flex w-fit items-center justify-center gap-2 rounded-sm border border-brand-accent/40 bg-brand-accent/[0.08] px-3 py-2 text-xs font-bold uppercase tracking-[0.1em] text-brand-accent-strong no-underline shadow-sm transition hover:border-brand-accent hover:bg-brand-accent/15"
-            >
-              <span aria-hidden className="text-[10px]">
-                ←
-              </span>
-              {marketingLocale === "en" ? "Back to site" : "Volver al sitio"}
-            </Link>
             <p className="text-[10px] leading-snug text-brand-subtle">
               {marketingLocale === "en" ? "Edit sections from the home page." : "Edita bloques desde el inicio con «Editar»."}
             </p>

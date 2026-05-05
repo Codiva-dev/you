@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { SiteAssetUploadButton } from "@/components/admin/SiteAssetUploadButton";
 import { SECTION_EDIT_META } from "@/components/admin/site-edit-registry";
@@ -30,12 +30,17 @@ function readField(
 export function AdminEditDrawer() {
   const ctx = useSiteContentEditOptional();
   const [draft, setDraft] = useState<Record<string, string>>({});
+  const draftTouchedRef = useRef(false);
 
   const active = ctx?.activeSection ?? null;
   const locale = ctx?.marketingLocale ?? "es";
   const working = ctx?.working;
 
   const meta = active && active !== "contact" ? SECTION_EDIT_META[active] : null;
+
+  useEffect(() => {
+    draftTouchedRef.current = false;
+  }, [active, locale]);
 
   useEffect(() => {
     if (!ctx || !active || !working) return;
@@ -90,8 +95,34 @@ export function AdminEditDrawer() {
 
   const edit = ctx;
 
+  const tryClose = useCallback(() => {
+    if (!draftTouchedRef.current) {
+      edit.closeDrawer();
+      return;
+    }
+    if (window.confirm("¿Cerrar sin aplicar los cambios de este bloque?")) {
+      draftTouchedRef.current = false;
+      edit.closeDrawer();
+    }
+  }, [edit]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      tryClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [tryClose]);
+
+  function markDraftTouched() {
+    draftTouchedRef.current = true;
+  }
+
   function apply() {
     if (active === "contact") {
+      draftTouchedRef.current = false;
       edit.patchWorking((w) => ({
         ...w,
         contact: {
@@ -125,6 +156,7 @@ export function AdminEditDrawer() {
       bySection[sec]![f.key] = val;
     }
 
+    draftTouchedRef.current = false;
     edit.patchWorking((w) => {
       const next = structuredClone(w);
       const hl = { ...(next.homeCopyByLocale ?? {}) };
@@ -157,7 +189,7 @@ export function AdminEditDrawer() {
 
   return (
     <div className="fixed inset-0 z-[210] flex justify-end">
-      <button type="button" className="flex-1 bg-black/40 backdrop-blur-[1px]" aria-label="Cerrar panel" onClick={edit.closeDrawer} />
+      <button type="button" className="flex-1 bg-black/40 backdrop-blur-[1px]" aria-label="Cerrar panel" onClick={tryClose} />
       <aside className="flex h-full w-full max-w-md flex-col border-l border-brand-border bg-brand-bg shadow-2xl">
         <header className="flex items-start justify-between gap-3 border-b border-brand-border px-5 py-4">
           <div>
@@ -169,13 +201,13 @@ export function AdminEditDrawer() {
           <button
             type="button"
             className="rounded-sm border border-brand-border px-2 py-1 text-xs text-brand-muted hover:text-brand-text"
-            onClick={edit.closeDrawer}
+            onClick={tryClose}
           >
             ✕
           </button>
         </header>
 
-        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+        <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4" onChange={markDraftTouched}>
           {active === "contact" ? (
             <>
               <p className="text-sm leading-relaxed text-brand-muted">
@@ -241,7 +273,10 @@ export function AdminEditDrawer() {
                       <SiteAssetUploadButton
                         kind={f.assetUpload.kind}
                         subfolder={f.assetUpload.subfolder}
-                        onUploaded={(url) => setDraft((d) => ({ ...d, [compound]: url }))}
+                        onUploaded={(url) => {
+                          markDraftTouched();
+                          setDraft((d) => ({ ...d, [compound]: url }));
+                        }}
                       />
                     ) : null}
                   </label>
@@ -313,7 +348,7 @@ export function AdminEditDrawer() {
             <button
               type="button"
               className="rounded-sm border border-brand-border px-4 py-2 text-sm font-semibold text-brand-text"
-              onClick={edit.closeDrawer}
+              onClick={tryClose}
             >
               Cancelar
             </button>

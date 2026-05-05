@@ -40,6 +40,10 @@ export default function AdminAnalyticsPage() {
           Panel
         </Link>
         {" · "}
+        <Link href="/admin/listas" className="text-brand-accent no-underline hover:underline">
+          Contenidos
+        </Link>
+        {" · "}
         Analíticas
       </p>
       <h1 className="mt-2 font-heading text-2xl font-semibold text-brand-text">{withYouWordmark("Analíticas del sitio")}</h1>

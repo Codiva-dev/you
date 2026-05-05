@@ -213,10 +213,8 @@ export function AdminListsEditor({ seed }: { seed: AdminEditorSeed }) {
       computeAgendaReadiness({
         team,
         propertyAdvisorByCatalogId: normalizeAdvisorMap(advisorMap, catalog),
-        featuredCatalogIds,
-        catalog,
       }),
-    [team, advisorMap, featuredCatalogIds, catalog],
+    [team, advisorMap, catalog],
   );
 
   return (
@@ -225,35 +223,15 @@ export function AdminListsEditor({ seed }: { seed: AdminEditorSeed }) {
         <p className="rounded-sm border border-brand-accent/40 bg-brand-accent/10 px-4 py-3 text-sm text-brand-accent-strong">{edit.saveError}</p>
       ) : null}
 
-      <section
-        className="rounded-sm border border-brand-border bg-brand-bg px-4 py-4 shadow-sm"
-        aria-label="Validación agenda en sitio"
-      >
-        <h2 className="font-heading text-sm font-semibold text-brand-text">Contenido de la agenda en el sitio</h2>
-        <p className="mt-1 text-xs leading-relaxed text-brand-muted">
-          Comprobación sobre Equipo, destacadas y mapa de asesores. Redis, correo transaccional y cifrado de documentos se configuran en el servidor o en Vercel. Consulta también{" "}
-          <a href="/admin/calendario" className="font-semibold text-brand-accent underline-offset-2 hover:underline">
-            Calendario
-          </a>
-          .
-        </p>
-        {agendaReadiness.errors.length > 0 ? (
-          <ul className="mt-3 list-inside list-disc space-y-1.5 text-sm text-brand-accent-strong">
+      {agendaReadiness.errors.length > 0 ? (
+        <section className="rounded-sm border border-brand-accent/40 bg-brand-accent/10 px-4 py-3 shadow-sm" aria-live="polite">
+          <ul className="list-inside list-disc space-y-1.5 text-sm text-brand-accent-strong">
             {agendaReadiness.errors.map((t) => (
               <li key={t}>{t}</li>
             ))}
           </ul>
-        ) : (
-          <p className="mt-3 text-sm font-medium text-brand-accent-strong">Listo a nivel contenido: correos de equipo y mapa coherentes.</p>
-        )}
-        {agendaReadiness.warnings.length > 0 ? (
-          <ul className="mt-3 list-inside list-disc space-y-1.5 text-xs text-brand-muted">
-            {agendaReadiness.warnings.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        ) : null}
-      </section>
+        </section>
+      ) : null}
 
       <div className="flex flex-wrap gap-2 rounded-sm border border-brand-border/80 bg-brand-surface/30 p-1">
         <button type="button" className={`${tabBtn} ${tab === "team" ? tabActive : tabIdle}`} onClick={() => setTab("team")}>
@@ -266,7 +244,7 @@ export function AdminListsEditor({ seed }: { seed: AdminEditorSeed }) {
           Descargables
         </button>
         <button type="button" className={`${tabBtn} ${tab === "advisors" ? tabActive : tabIdle}`} onClick={() => setTab("advisors")}>
-          Asesores en propiedades
+          Asignación
         </button>
       </div>
 
@@ -432,11 +410,10 @@ export function AdminListsEditor({ seed }: { seed: AdminEditorSeed }) {
               ) : null}
               {featuredCatalogIds.map((id, idx) => {
                 const prop = catalogById.get(id);
-                const rowKey = `feat:${id}`;
                 return (
                   <li
                     key={`${id}-${idx}`}
-                    className={`rounded-sm border border-brand-border bg-brand-bg pb-2 shadow-sm transition ${dragFeaturedIdx === idx ? "opacity-55" : ""}`}
+                    className={`flex flex-wrap items-center gap-3 rounded-sm border border-brand-border bg-brand-bg px-3 py-2.5 shadow-sm transition ${dragFeaturedIdx === idx ? "opacity-55" : ""}`}
                     onDragOver={(e) => {
                       e.preventDefault();
                       e.dataTransfer.dropEffect = "move";
@@ -449,48 +426,34 @@ export function AdminListsEditor({ seed }: { seed: AdminEditorSeed }) {
                       setFeaturedCatalogIds((prev) => reorderArray(prev, from, idx));
                     }}
                   >
-                    <AdminListDisclosureRow
-                      open={expandedRows.has(rowKey)}
-                      onToggle={() => toggleRow(rowKey)}
-                      dragHandle={
-                        <span
-                          role="button"
-                          tabIndex={0}
-                          aria-label="Arrastrar para reordenar"
-                          draggable
-                          onDragStart={(e) => {
-                            e.dataTransfer.setData("text/plain", String(idx));
-                            e.dataTransfer.effectAllowed = "move";
-                            setDragFeaturedIdx(idx);
-                          }}
-                          onDragEnd={() => setDragFeaturedIdx(null)}
-                          className={`${dragHandleClass} mt-0.5`}
-                        >
-                          <span aria-hidden className="text-base leading-none tracking-tight">
-                            ⋮⋮
-                          </span>
-                        </span>
-                      }
-                      title={
-                        <span className="min-w-0">
-                          <span className="block truncate font-medium text-brand-text">{prop?.title ?? `Sin catálogo · ${id}`}</span>
-                          <span className="block truncate text-xs text-brand-muted">{id}</span>
-                        </span>
-                      }
-                      actions={
-                        <button
-                          type="button"
-                          className="text-xs font-bold uppercase tracking-[0.12em] text-brand-accent hover:underline"
-                          onClick={() => setFeaturedCatalogIds((prev) => prev.filter((x) => x !== id))}
-                        >
-                          Quitar
-                        </button>
-                      }
+                    <span
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Arrastrar para reordenar"
+                      draggable
+                      onDragStart={(e) => {
+                        e.dataTransfer.setData("text/plain", String(idx));
+                        e.dataTransfer.effectAllowed = "move";
+                        setDragFeaturedIdx(idx);
+                      }}
+                      onDragEnd={() => setDragFeaturedIdx(null)}
+                      className={dragHandleClass}
                     >
-                      <p className="border-t border-brand-border/60 pt-4 text-xs text-brand-muted">
-                        Si cambias datos en EasyBroker, actualiza esta página para verlos aquí.
-                      </p>
-                    </AdminListDisclosureRow>
+                      <span aria-hidden className="text-base leading-none tracking-tight">
+                        ⋮⋮
+                      </span>
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-brand-text">{prop?.title ?? `Sin catálogo · ${id}`}</span>
+                      <span className="block truncate text-xs text-brand-muted">{id}</span>
+                    </span>
+                    <button
+                      type="button"
+                      className="shrink-0 text-xs font-bold uppercase tracking-[0.12em] text-brand-accent hover:underline"
+                      onClick={() => setFeaturedCatalogIds((prev) => prev.filter((x) => x !== id))}
+                    >
+                      Quitar
+                    </button>
                   </li>
                 );
               })}

@@ -228,21 +228,6 @@ export default async function PropertyDetailPage({ params, searchParams }: Prope
             </section>
           ) : null}
 
-          {property.tagLabels?.length ? (
-            <section aria-labelledby="prop-tags-heading">
-              <h2 id="prop-tags-heading" className="font-heading text-lg font-semibold text-brand-text">
-                {copy.tagsHeading}
-              </h2>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {property.tagLabels.map((t) => (
-                  <li key={t} className="rounded-sm bg-brand-accent/10 px-2.5 py-1 text-xs font-semibold text-brand-accent-strong">
-                    {t}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ) : null}
-
           {property.videoUrls?.length ? <PropertyVideoSection urls={property.videoUrls} copy={copy} /> : null}
 
           {pdfDocuments.length > 0 ? (

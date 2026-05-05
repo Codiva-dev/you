@@ -33,7 +33,7 @@ export default async function AdminCalendarioPage() {
           </p>
         </div>
         <Link href="/admin/listas" className="shrink-0 text-sm font-semibold text-brand-accent no-underline hover:underline">
-          Listas de contenido
+          Contenidos
         </Link>
       </header>
 
