@@ -14,6 +14,34 @@ import type { Locale } from "@/i18n/types";
 import { deepMerge } from "./deep-merge";
 import type { ClientLogo, SiteContentFile } from "./types";
 
+/**
+ * Dos frases tipo pregunta en una sola línea (sin `\n`). Solo aceptamos el corte si cada trozo termina en `?`
+ * (evita "¿Disponible? Llámanos" → dos bloques falsos).
+ */
+function splitConcatenatedQuestionPhrases(chunk: string): string[] {
+  const t = chunk.trim();
+  if (!t) return [];
+  const pieces = t.split(/(?<=\?)\s+/).map((s) => s.trim()).filter(Boolean);
+  if (pieces.length <= 1) return [t];
+  const allLookLikeQuestions = pieces.every((p) => p.endsWith("?"));
+  return allLookLikeQuestions ? pieces : [t];
+}
+
+/** Una entrada por línea; soporta `\n`, `\r\n`, varias preguntas en un solo string y arrays legados. */
+function normalizeTickerPromoLines(lines: readonly string[]): string[] {
+  const out: string[] = [];
+  for (const line of lines) {
+    const chunk = String(line ?? "").trim();
+    if (!chunk) continue;
+    const byNewline = chunk.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+    const segments = byNewline.length ? byNewline : [chunk];
+    for (const seg of segments) {
+      out.push(...splitConcatenatedQuestionPhrases(seg));
+    }
+  }
+  return out;
+}
+
 export function mergeSiteContact(file: SiteContentFile): SiteContact {
   return {
     addressLine: file.contact?.addressLine ?? SITE_CONTACT.addressLine,
@@ -46,20 +74,21 @@ export function mergeHomeCopy(locale: Locale, base: HomeCopy, file: SiteContentF
 
   let tickerLines: string[] = [];
   if (hasPatchTicker) {
-    tickerLines = (patchTicker as unknown[]).map((x) => String(x).trim()).filter(Boolean);
+    tickerLines = normalizeTickerPromoLines(
+      (patchTicker as unknown[]).map((x) => String(x).trim()).filter(Boolean),
+    );
   } else if (patchLegacyAnnouncement) {
-    tickerLines = [String(heroPatch!.announcement).trim()];
+    tickerLines = normalizeTickerPromoLines([String(heroPatch!.announcement).trim()]);
   } else if (announcementOverride) {
-    tickerLines = announcementOverride
-      .split("\n")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    tickerLines = normalizeTickerPromoLines([announcementOverride]);
     if (!tickerLines.length) tickerLines = [announcementOverride];
   }
 
   if (!tickerLines.length) {
     const merged = out.hero.tickerPromoLines;
-    tickerLines = merged?.length ? [...merged] : [...base.hero.tickerPromoLines];
+    tickerLines = normalizeTickerPromoLines(merged?.length ? [...merged] : [...base.hero.tickerPromoLines]);
+  } else {
+    tickerLines = normalizeTickerPromoLines(tickerLines);
   }
 
   out = { ...out, hero: { ...out.hero, tickerPromoLines: tickerLines } };

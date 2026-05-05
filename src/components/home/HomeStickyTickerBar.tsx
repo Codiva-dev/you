@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 
 import { withYouWordmark } from "@/components/brand/you-wordmark";
@@ -36,12 +36,15 @@ export function HomeStickyTickerBar() {
   const catalogHref = `/propiedades${q}`;
   const proposalHref = `/nuestra-propuesta${q}`;
 
-  const promoItems = copy.hero.tickerPromoLines.map((label, i) => ({
-    key: `catalog-${i}`,
-    href: catalogHref,
-    label,
-  }));
-  const items = [...promoItems, { key: "owner", href: proposalHref, label: copy.owner.title }];
+  const promoLinesSig = copy.hero.tickerPromoLines.join("\u0001");
+  const items = useMemo(() => {
+    const promoItems = copy.hero.tickerPromoLines.map((label, i) => ({
+      key: `catalog-${i}`,
+      href: catalogHref,
+      label,
+    }));
+    return [...promoItems, { key: "owner", href: proposalHref, label: copy.owner.title }];
+  }, [promoLinesSig, catalogHref, proposalHref, copy.owner.title]);
 
   const [active, setActive] = useState(0);
   const n = items.length;
@@ -49,10 +52,10 @@ export function HomeStickyTickerBar() {
   useEffect(() => {
     setActive(0);
     const id = window.setInterval(() => {
-      setActive((i) => (i + 1) % n);
+      setActive((i) => (i + 1) % items.length);
     }, ROTATE_MS);
     return () => window.clearInterval(id);
-  }, [copy.hero.tickerPromoLines, copy.owner.title, n]);
+  }, [items]);
 
   const goPrev = () => setActive((i) => (i + n - 1) % n);
   const goNext = () => setActive((i) => (i + 1) % n);

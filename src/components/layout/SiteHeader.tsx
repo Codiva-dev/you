@@ -37,7 +37,7 @@ const SCROLL_DELTA_PX = 10;
  * Navbar y ticker son `position: fixed` por separado: al hacer scroll hacia abajo el nav se pliega (`-translate-y-full`)
  * y el ticker sube a `top: 0` para seguir visible. El nav (`z-40`) queda por encima del ticker (`z-30`) para los submenús.
  * Requiere que ningún ancestro del layout aplique `transform` a toda la página (p. ej. animación solo con opacidad en `page-transition-shell`).
- * Overlay en `#marketing-mobile-menu-host`; con menú móvil abierto no se oculta el nav.
+ * Overlay en `#marketing-mobile-menu-host` (hermano del bloque `z-0`, z entre ticker y nav). Panel desde `top: nav`.
  */
 export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const pathname = usePathname();
@@ -46,7 +46,8 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const navChromeRef = useRef<HTMLDivElement>(null);
   const tickerChromeRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
-  const [chromeHeights, setChromeHeights] = useState({ nav: 0, ticker: 0 });
+  /** Valores iniciales hasta el primer ResizeObserver: evita `top: 0` en el panel móvil (solapaba el navbar). */
+  const [chromeHeights, setChromeHeights] = useState({ nav: 88, ticker: 54 });
   const [navHiddenByScroll, setNavHiddenByScroll] = useState(false);
 
   useLayoutEffect(() => {
@@ -179,7 +180,8 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const mobileNavPanel = (
     <div
       id="mobile-nav-panel"
-      className={`absolute inset-0 z-0 lg:hidden ${mobileOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+      className={`absolute left-0 right-0 bottom-0 z-0 lg:hidden ${mobileOpen ? "pointer-events-auto" : "pointer-events-none"}`}
+      style={{ top: chromeHeights.nav }}
       aria-hidden={!mobileOpen}
     >
       <button
