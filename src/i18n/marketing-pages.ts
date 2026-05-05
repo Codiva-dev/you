@@ -207,7 +207,6 @@ export const PROPERTY_DETAIL_COPY: Record<
     operationPeriodYearly: string;
     featuresHeading: string;
     featuresUncategorized: string;
-    tagsHeading: string;
     videosHeading: string;
     documentsHeading: string;
     videoOpenLabel: string;
@@ -311,7 +310,6 @@ export const PROPERTY_DETAIL_COPY: Record<
     operationPeriodYearly: "anual",
     featuresHeading: "Características",
     featuresUncategorized: "General",
-    tagsHeading: "Etiquetas",
     videosHeading: "Videos",
     documentsHeading: "Documentos",
     videoOpenLabel: "Ver video",
@@ -409,7 +407,6 @@ export const PROPERTY_DETAIL_COPY: Record<
     operationPeriodYearly: "yearly",
     featuresHeading: "Features",
     featuresUncategorized: "General",
-    tagsHeading: "Tags",
     videosHeading: "Videos",
     documentsHeading: "Documents",
     videoOpenLabel: "Watch video",
