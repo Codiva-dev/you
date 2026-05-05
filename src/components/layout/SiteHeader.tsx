@@ -30,8 +30,10 @@ function scrollToSectionHash(hash: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
-const SCROLL_TOP_SHOW_PX = 36;
-const SCROLL_DELTA_PX = 10;
+/** Por encima de esto el nav puede ocultarse al bajar; histéresis suave con el umbral de “mostrar”. */
+const SCROLL_TOP_SHOW_PX = 48;
+const SCROLL_HIDE_BELOW_PX = 96;
+const SCROLL_DELTA_PX = 16;
 /**
  * Fixed header + spacer (altura medida) — pill nav desktop, drawer móvil; sin blur en barra.
  * Navbar y ticker son `position: fixed` por separado: al hacer scroll hacia abajo el nav se pliega (`-translate-y-full`)
@@ -46,6 +48,7 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
   const navChromeRef = useRef<HTMLDivElement>(null);
   const tickerChromeRef = useRef<HTMLDivElement>(null);
   const lastScrollY = useRef(0);
+  const scrollRaf = useRef<number | null>(null);
   /** Valores iniciales hasta el primer ResizeObserver: evita `top: 0` en el panel móvil (solapaba el navbar). */
   const [chromeHeights, setChromeHeights] = useState({ nav: 88, ticker: 54 });
   const [navHiddenByScroll, setNavHiddenByScroll] = useState(false);
@@ -68,7 +71,7 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     if (navEl) ro.observe(navEl);
     if (tickEl) ro.observe(tickEl);
     return () => ro.disconnect();
-  }, [pathname, navHiddenByScroll, mobileOpen]);
+  }, [pathname, mobileOpen]);
 
   const navBarHidden = navHiddenByScroll && !mobileOpen;
   const headerSpacerPx = navBarHidden ? chromeHeights.ticker : chromeHeights.nav + chromeHeights.ticker;
@@ -79,24 +82,36 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     setNavHiddenByScroll(false);
   }, [pathname]);
 
+  /** Evita saltos de `dy` cuando cambia la altura del spacer (layout) sin gesto del usuario. */
+  useEffect(() => {
+    lastScrollY.current = window.scrollY;
+  }, [headerSpacerPx]);
+
   useEffect(() => {
     if (mobileOpen) {
       setNavHiddenByScroll(false);
       return;
     }
     const onScroll = () => {
-      const y = window.scrollY;
-      const dy = y - lastScrollY.current;
-      lastScrollY.current = y;
-      if (y <= SCROLL_TOP_SHOW_PX) {
-        setNavHiddenByScroll(false);
-        return;
-      }
-      if (dy > SCROLL_DELTA_PX) setNavHiddenByScroll(true);
-      else if (dy < -SCROLL_DELTA_PX) setNavHiddenByScroll(false);
+      if (scrollRaf.current != null) return;
+      scrollRaf.current = window.requestAnimationFrame(() => {
+        scrollRaf.current = null;
+        const y = window.scrollY;
+        const dy = y - lastScrollY.current;
+        lastScrollY.current = y;
+        if (y <= SCROLL_TOP_SHOW_PX) {
+          setNavHiddenByScroll(false);
+          return;
+        }
+        if (dy > SCROLL_DELTA_PX && y > SCROLL_HIDE_BELOW_PX) setNavHiddenByScroll(true);
+        else if (dy < -SCROLL_DELTA_PX) setNavHiddenByScroll(false);
+      });
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (scrollRaf.current != null) window.cancelAnimationFrame(scrollRaf.current);
+    };
   }, [mobileOpen]);
 
   useEffect(() => {
