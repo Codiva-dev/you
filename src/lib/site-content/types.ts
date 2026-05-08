@@ -1,6 +1,7 @@
 import type { CatalogProperty } from "@/data/catalog-properties";
 import type { DownloadableItem } from "@/data/downloadables";
 import type { TeamMember } from "@/data/team";
+import type { ConstructionCopy } from "@/i18n/construction-page";
 import type { HomeCopy } from "@/i18n/home";
 import type { Locale } from "@/i18n/types";
 import type { SiteSettingsPayload } from "@/lib/site-settings/types";
@@ -29,6 +30,8 @@ export type SiteContentFile = SiteSettingsPayload & {
   downloadablesByLocale?: Partial<Record<Locale, DownloadableItem[]>>;
   /** Textos del home por idioma (se fusionan sobre `HOME_COPY`). */
   homeCopyByLocale?: Partial<Record<Locale, DeepPartial<HomeCopy>>>;
+  /** Textos de `/construccion` por idioma (se fusionan sobre `CONSTRUCTION_COPY`). */
+  constructionCopyByLocale?: Partial<Record<Locale, DeepPartial<ConstructionCopy>>>;
   /**
    * ID de catálogo EasyBroker → ID de miembro del equipo (asesor) para citas y recordatorios.
    * Si falta entrada, la ficha puede seguir ofreciendo agenda con horarios del equipo (unión) hasta confirmar en admin.

@@ -5,11 +5,13 @@ import type { CatalogProperty } from "@/data/catalog-properties";
 import type { DownloadableItem } from "@/data/downloadables";
 import type { FeaturedProperty } from "@/data/properties";
 import type { TeamMember } from "@/data/team";
+import type { ConstructionCopy } from "@/i18n/construction-page";
 import type { HomeCopy } from "@/i18n/home";
 import { HOME_COPY } from "@/i18n/home";
 import type { Locale } from "@/i18n/types";
 import type { AdminEditorSeed } from "@/lib/site-content/editor-seed";
 import { getCachedEasyBrokerCatalog, getCachedEasyBrokerPropertyDetail } from "@/lib/easybroker/catalog-cache";
+import { mergeConstructionCopy } from "@/lib/site-content/merge-construction";
 import {
   catalogAsFeaturedDetail,
   mergeDownloadablesFromFile,
@@ -33,12 +35,17 @@ export function mergeHomeCopy(locale: Locale, base: HomeCopy, file: SiteContentF
   return mergeHomeCopyFromFile(locale, base, file);
 }
 
-export async function getMergedSiteContext(locale: Locale): Promise<{ homeCopy: HomeCopy; contact: SiteContact }> {
+export async function getMergedSiteContext(locale: Locale): Promise<{
+  homeCopy: HomeCopy;
+  contact: SiteContact;
+  constructionCopy: ConstructionCopy;
+}> {
   const file = await getCachedSiteContent();
   const base = HOME_COPY[locale];
   return {
     homeCopy: mergeHomeCopy(locale, base, file),
     contact: mergeSiteContact(file),
+    constructionCopy: mergeConstructionCopy(locale, file),
   };
 }
 

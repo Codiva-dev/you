@@ -36,6 +36,8 @@ export interface ConstructionCopy {
     sectionLabel: string;
     title: string;
     intro: string;
+    /** Texto del botón en el reverso de la tarjeta (volver a la vista frontal). */
+    flipCloseLabel: string;
     items: readonly ConstructionServiceItem[];
   };
   process: {
@@ -56,15 +58,6 @@ export interface ConstructionCopy {
     items: readonly { title: string; body: string }[];
     statValue: string;
     statCaption: string;
-  };
-  cta: {
-    sectionLabel: string;
-    title: string;
-    intro: string;
-    primaryCta: string;
-    emailLabel: string;
-    officeLabel: string;
-    phoneLabel: string;
   };
 }
 
@@ -94,6 +87,7 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       title: "Servicios de construcción integral",
       intro:
         "Cubrimos cada etapa del ciclo de vida de tu inmueble. Ya sea que partas de cero o necesites darle nueva vida a un espacio, tenemos el equipo y la experiencia para acompañarte.",
+      flipCloseLabel: "Volver",
       items: [
         {
           id: "proyecto-construccion",
@@ -227,16 +221,6 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       statValue: "100%",
       statCaption: "proyectos entregados en tiempo y forma",
     },
-    cta: {
-      sectionLabel: "Comienza tu proyecto",
-      title: "¿Listo para construir algo que dure?",
-      intro:
-        "Cuéntanos qué tienes en mente. Nuestro equipo te responde y te orienta desde el primer contacto, sin compromiso.",
-      primaryCta: "Enviar mensaje",
-      emailLabel: "Correo",
-      officeLabel: "Oficina",
-      phoneLabel: "Teléfono",
-    },
   },
   en: {
     title: "YOU · Construction",
@@ -263,6 +247,7 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       title: "Full-service construction",
       intro:
         "We cover every stage of your property’s lifecycle. Whether you are starting from scratch or reinventing a space, we have the team and experience to guide you.",
+      flipCloseLabel: "Back",
       items: [
         {
           id: "proyecto-construccion",
@@ -395,16 +380,6 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       ],
       statValue: "100%",
       statCaption: "projects delivered on scope and schedule",
-    },
-    cta: {
-      sectionLabel: "Start your project",
-      title: "Ready to build something built to last?",
-      intro:
-        "Tell us what you have in mind. Our team replies fast and guides you from the very first conversation — no obligation.",
-      primaryCta: "Send a message",
-      emailLabel: "Email",
-      officeLabel: "Office",
-      phoneLabel: "Phone",
     },
   },
 };

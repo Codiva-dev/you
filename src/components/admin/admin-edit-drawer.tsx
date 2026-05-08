@@ -3,12 +3,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { SiteAssetUploadButton } from "@/components/admin/SiteAssetUploadButton";
+import {
+  CONSTRUCTION_SECTION_EDIT_META,
+  isConstructionSectionId,
+} from "@/components/admin/construction-edit-registry";
 import { SECTION_EDIT_META } from "@/components/admin/site-edit-registry";
 import { useSiteContentEditOptional } from "@/components/admin/site-content-edit-provider";
 import { SITE_CONTACT } from "@/constants/site-contact";
 import type { HomeCopy } from "@/i18n/home";
 import { HOME_COPY } from "@/i18n/home";
 import type { Locale } from "@/i18n/types";
+import { getByDotPath, setByDotPath } from "@/lib/dot-path";
+import { deepMerge } from "@/lib/site-content/deep-merge";
+import { mergeConstructionCopy } from "@/lib/site-content/merge-construction";
 import { mergeHomeCopy, mergeSiteContact } from "@/lib/site-content/merge-public";
 import type { SiteContentFile } from "@/lib/site-content/types";
 
@@ -27,6 +34,14 @@ function readField(
   return v != null ? String(v) : "";
 }
 
+function readConstructionField(locale: Locale, path: string, working: SiteContentFile): string {
+  const merged = mergeConstructionCopy(locale, working);
+  const v = getByDotPath(merged, path);
+  if (Array.isArray(v)) return v.map((x) => String(x)).join("\n");
+  if (typeof v === "number" && Number.isFinite(v)) return String(v);
+  return v != null ? String(v) : "";
+}
+
 export function AdminEditDrawer() {
   const ctx = useSiteContentEditOptional();
   const [draft, setDraft] = useState<Record<string, string>>({});
@@ -36,7 +51,13 @@ export function AdminEditDrawer() {
   const locale = ctx?.marketingLocale ?? "es";
   const working = ctx?.working;
 
-  const meta = active && active !== "contact" ? SECTION_EDIT_META[active] : null;
+  const constructionMeta = useMemo(() => {
+    if (!active || !isConstructionSectionId(active)) return null;
+    return CONSTRUCTION_SECTION_EDIT_META[active];
+  }, [active]);
+
+  const meta =
+    active && active !== "contact" && !constructionMeta ? (SECTION_EDIT_META[active] ?? null) : null;
 
   useEffect(() => {
     draftTouchedRef.current = false;
@@ -54,6 +75,15 @@ export function AdminEditDrawer() {
         emailDisplay: m.emailDisplay,
         emailHref: m.emailHref,
       });
+      return;
+    }
+
+    if (constructionMeta) {
+      const next: Record<string, string> = {};
+      for (const f of constructionMeta.fields) {
+        next[f.path] = readConstructionField(locale, f.path, working);
+      }
+      setDraft(next);
       return;
     }
 
@@ -83,13 +113,14 @@ export function AdminEditDrawer() {
       next[compound] = readField(locale, f.section, f.key, working);
     }
     setDraft(next);
-  }, [ctx, active, locale, working, meta]);
+  }, [ctx, active, locale, working, meta, constructionMeta]);
 
   const title = useMemo(() => {
     if (active === "contact") return "Datos de contacto globales";
     if (active === "footer") return "Pie de página — textos y contacto";
+    if (constructionMeta) return constructionMeta.title;
     return meta?.title ?? "Editar";
-  }, [active, meta]);
+  }, [active, meta, constructionMeta]);
 
   if (!ctx || !active) return null;
 
@@ -134,6 +165,37 @@ export function AdminEditDrawer() {
           emailHref: draft.emailHref ?? "",
         },
       }));
+      edit.closeDrawer();
+      return;
+    }
+
+    if (constructionMeta) {
+      const patchRoot: Record<string, unknown> = {};
+      for (const f of constructionMeta.fields) {
+        const raw = draft[f.path] ?? "";
+        let val: unknown = raw;
+        if (f.lines) {
+          val = raw
+            .split("\n")
+            .map((s) => s.trim())
+            .filter(Boolean);
+        } else if (f.number) {
+          val = Math.max(0, parseInt(raw, 10) || 0);
+        } else if (!f.multiline) {
+          val = raw.trim();
+        }
+        setByDotPath(patchRoot, f.path, val);
+      }
+      draftTouchedRef.current = false;
+      edit.patchWorking((w) => {
+        const next = structuredClone(w);
+        const prevLocale = (next.constructionCopyByLocale?.[locale] as Record<string, unknown> | undefined) ?? {};
+        next.constructionCopyByLocale = {
+          ...(next.constructionCopyByLocale ?? {}),
+          [locale]: deepMerge(prevLocale, patchRoot),
+        };
+        return next;
+      });
       edit.closeDrawer();
       return;
     }
@@ -241,6 +303,52 @@ export function AdminEditDrawer() {
                   className="mt-2 w-full rounded-sm border border-brand-border bg-brand-bg px-3 py-2 text-sm"
                 />
               </label>
+              <label className="block text-xs font-bold uppercase tracking-[0.12em] text-brand-muted">
+                Correo (visible)
+                <input
+                  type="text"
+                  value={draft.emailDisplay ?? ""}
+                  onChange={(e) => setDraft((d) => ({ ...d, emailDisplay: e.target.value }))}
+                  placeholder={SITE_CONTACT.emailDisplay}
+                  className="mt-2 w-full rounded-sm border border-brand-border bg-brand-bg px-3 py-2 text-sm"
+                />
+              </label>
+              <label className="block text-xs font-bold uppercase tracking-[0.12em] text-brand-muted">
+                Enlace (mailto:…)
+                <input
+                  type="text"
+                  value={draft.emailHref ?? ""}
+                  onChange={(e) => setDraft((d) => ({ ...d, emailHref: e.target.value }))}
+                  placeholder={SITE_CONTACT.emailHref}
+                  className="mt-2 w-full rounded-sm border border-brand-border bg-brand-bg px-3 py-2 text-sm"
+                />
+              </label>
+            </>
+          ) : constructionMeta ? (
+            <>
+              <p className="text-sm leading-relaxed text-brand-muted">
+                Los textos se guardan en el JSON del sitio y se fusionan con los valores por defecto del código.
+              </p>
+              {constructionMeta.fields.map((f) => (
+                <label key={f.path} className="block text-xs font-bold uppercase tracking-[0.12em] text-brand-muted">
+                  {f.label}
+                  {f.multiline || f.lines ? (
+                    <textarea
+                      rows={f.lines ? 6 : 3}
+                      value={draft[f.path] ?? ""}
+                      onChange={(e) => setDraft((d) => ({ ...d, [f.path]: e.target.value }))}
+                      className="mt-2 w-full rounded-sm border border-brand-border bg-brand-bg px-3 py-2 text-sm"
+                    />
+                  ) : (
+                    <input
+                      type="text"
+                      value={draft[f.path] ?? ""}
+                      onChange={(e) => setDraft((d) => ({ ...d, [f.path]: e.target.value }))}
+                      className="mt-2 w-full rounded-sm border border-brand-border bg-brand-bg px-3 py-2 text-sm"
+                    />
+                  )}
+                </label>
+              ))}
             </>
           ) : meta ? (
             <>
