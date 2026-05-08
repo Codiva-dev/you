@@ -154,6 +154,7 @@ export function marketingNav(locale: Locale): NavItem[] {
         {
           label: es ? "Construcción" : "Construction",
           children: [
+            { href: `/construccion${q}#construccion-hero`, label: es ? "Presentación" : "Overview" },
             { href: `/construccion${q}#proyecto-construccion`, label: es ? "Proyecto y construcción" : "Design & construction" },
             {
               href: `/construccion${q}#remodelacion-interiorismo`,
