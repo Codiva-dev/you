@@ -73,7 +73,7 @@ export interface HomeCopy {
     description: string;
     cta: string;
   };
-  /** Logos de aliados en el landing (suitable.com, angula.com). */
+  /** Logos de aliados en el landing (SVG en public; suitable.mx, angula.com). */
   strategicAllies: {
     title: string;
     subtitle: string;
@@ -292,7 +292,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
     strategicAllies: {
       title: "Aliados estratégicos",
       subtitle: "Colaboramos con equipos especializados para ampliar el valor que te ofrecemos.",
-      suitableAlt: "Suitable — suitable.com",
+      suitableAlt: "Suitable — suitable.mx",
       angulaAlt: "Angula — angula.com",
     },
     owner: {
@@ -418,7 +418,7 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
     strategicAllies: {
       title: "Strategic allies",
       subtitle: "We partner with specialized teams to extend the value we bring to you.",
-      suitableAlt: "Suitable — suitable.com",
+      suitableAlt: "Suitable — suitable.mx",
       angulaAlt: "Angula — angula.com",
     },
     owner: {
