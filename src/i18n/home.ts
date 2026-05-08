@@ -124,28 +124,73 @@ export function marketingNav(locale: Locale): NavItem[] {
   const es = locale === "es";
   return [
     {
-      label: "Real Estate",
+      label: es ? "Nosotros" : "About",
       children: [
         { href: `/nosotros${q}`, label: es ? "Nosotros" : "About us" },
-        { href: `/propiedades${q}`, label: es ? "Propiedades" : "Properties" },
         { href: `/nuestra-propuesta${q}`, label: es ? "Nuestra propuesta" : "Our proposal" },
       ],
     },
-    { href: `/construccion${q}`, label: es ? "Construcción" : "Construction" },
+    {
+      label: es ? "Servicios" : "Services",
+      children: [
+        {
+          label: "Real Estate",
+          children: [
+            { href: `/propiedades${q}`, label: es ? "Propiedades" : "Properties" },
+            { href: `/administracion${q}`, label: es ? "Administración" : "Property management" },
+            { href: `/brokeraje${q}`, label: es ? "Brokeraje" : "Brokerage" },
+          ],
+        },
+        {
+          label: es ? "Construcción" : "Construction",
+          children: [
+            { href: `/construccion${q}#proyecto-construccion`, label: es ? "Proyecto y construcción" : "Design & construction" },
+            {
+              href: `/construccion${q}#remodelacion-interiorismo`,
+              label: es ? "Remodelación e interiorismo" : "Remodeling & interiors",
+            },
+            { href: `/construccion${q}#supervision-obra`, label: es ? "Supervisión de obra" : "Construction supervision" },
+            { href: `/construccion${q}#mantenimiento`, label: es ? "Mantenimiento" : "Maintenance" },
+            { href: `/construccion${q}#renders-tours`, label: es ? "Renders y tours virtuales" : "Renders & virtual tours" },
+            { href: `/construccion${q}#valuacion`, label: es ? "Valuación de inmuebles" : "Property valuation" },
+          ],
+        },
+      ],
+    },
     { href: `/contacto${q}`, label: es ? "Contacto" : "Contact" },
   ];
 }
 
-/** Enlaces planos para pie (submenús como filas independientes). */
+/** Enlaces planos para pie (submenús y grupos anidados como filas independientes). */
 export function flattenNavItems(navItems: readonly NavItem[]): { href: string; label: string }[] {
   const out: { href: string; label: string }[] = [];
-  for (const item of navItems) {
-    if (item.href) out.push({ href: item.href, label: item.label });
-    if (item.children) {
-      for (const ch of item.children) {
-        if (ch.href) out.push({ href: ch.href, label: ch.label });
-      }
+  function walk(items: readonly NavItem[]) {
+    for (const item of items) {
+      if (item.href) out.push({ href: item.href, label: item.label });
+      if (item.children?.length) walk(item.children);
     }
+  }
+  walk(navItems);
+  return out;
+}
+
+/** Pie de página: un solo enlace a `/construccion` en lugar de una fila por cada ancla del menú. */
+export function flattenNavItemsForFooter(navItems: readonly NavItem[], locale: Locale): { href: string; label: string }[] {
+  const flat = flattenNavItems(navItems);
+  const q = localeQuery(locale);
+  const constrHref = `/construccion${q}`;
+  let addedConstr = false;
+  const out: { href: string; label: string }[] = [];
+  for (const item of flat) {
+    const base = item.href.replace(/#.*$/, "");
+    if (base === constrHref) {
+      if (!addedConstr) {
+        addedConstr = true;
+        out.push({ href: constrHref, label: locale === "es" ? "Construcción" : "Construction" });
+      }
+      continue;
+    }
+    out.push(item);
   }
   return out;
 }
