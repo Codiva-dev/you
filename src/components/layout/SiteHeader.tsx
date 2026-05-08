@@ -98,23 +98,30 @@ function DesktopDropdownSections({
   items,
   isChildActive,
   handleInPageNavClick,
+  stackLayout,
 }: {
   items: readonly NavItem[];
   isChildActive: (child: NavItem) => boolean;
   handleInPageNavClick: (e: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
+  /** Lista vertical (p. ej. Nosotros); si es falso, columnas para Real Estate + Construcción. */
+  stackLayout: boolean;
 }) {
   const linkClass = (subActive: boolean) =>
     `mx-1 block rounded-lg px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-[0.08em] no-underline transition-colors ${
       subActive ? "bg-brand-accent text-brand-white" : "text-brand-text hover:bg-brand-surface"
     }`;
 
+  const outerClass = stackLayout
+    ? "flex max-h-[min(70vh,520px)] min-w-[14rem] flex-col gap-1 overflow-y-auto px-2 py-2 sm:max-h-none sm:px-3 sm:py-3"
+    : "flex max-h-[min(70vh,520px)] flex-col gap-4 overflow-y-auto px-2 py-2 sm:max-h-none sm:flex-row sm:gap-8 sm:overflow-visible sm:px-3 sm:py-3";
+
   return (
-    <div className="flex max-h-[min(70vh,520px)] flex-col gap-4 overflow-y-auto px-2 py-2 sm:max-h-none sm:flex-row sm:gap-8 sm:overflow-visible sm:px-3 sm:py-3">
+    <div className={outerClass}>
       {items.map((node) => {
         if (node.href) {
           const subActive = isChildActive(node);
           return (
-            <div key={node.href} className="min-w-[12rem] shrink-0">
+            <div key={node.href} className={stackLayout ? "w-full shrink-0" : "min-w-[12rem] shrink-0"}>
               <Link
                 role="menuitem"
                 href={node.href}
@@ -129,7 +136,7 @@ function DesktopDropdownSections({
         }
         if (node.children?.length) {
           return (
-            <div key={node.label} className="min-w-[12.5rem] shrink-0 sm:flex-1">
+            <div key={node.label} className={stackLayout ? "w-full shrink-0" : "min-w-[12.5rem] shrink-0 sm:flex-1"}>
               <p className="mb-1.5 px-4 pt-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-subtle">{node.label}</p>
               <ul className="space-y-0.5" role="group">
                 {node.children.map((leaf) => {
@@ -280,6 +287,8 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     e.preventDefault();
     scrollToSectionHash(`#${fragment}`);
     window.history.pushState(window.history.state, "", canonicalHrefFromNavString(href));
+    /** `pushState` no dispara `hashchange` en todos los navegadores; lo sintetizamos para anclas en la misma ruta. */
+    window.dispatchEvent(new Event("hashchange"));
     setMobileOpen(false);
   }
 
@@ -467,7 +476,7 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
                     </button>
                     <ul
                       role="menu"
-                      className="pointer-events-none invisible absolute left-1/2 top-full z-[60] min-w-[16rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-1 opacity-0 transition duration-150 group-focus-within/drop:pointer-events-auto group-focus-within/drop:visible group-focus-within/drop:opacity-100 group-hover/drop:pointer-events-auto group-hover/drop:visible group-hover/drop:opacity-100 motion-reduce:transition-none xl:min-w-[28rem]"
+                      className={`pointer-events-none invisible absolute left-1/2 top-full z-[60] min-w-[16rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-1 opacity-0 transition duration-150 group-focus-within/drop:pointer-events-auto group-focus-within/drop:visible group-focus-within/drop:opacity-100 group-hover/drop:pointer-events-auto group-hover/drop:visible group-hover/drop:opacity-100 motion-reduce:transition-none ${item.dropdownStackLinks ? "xl:min-w-[14rem]" : "xl:min-w-[28rem]"}`}
                     >
                       <li
                         className="rounded-xl border border-brand-border/80 bg-brand-bg shadow-[0_12px_40px_-16px_rgba(26,30,97,0.35)] ring-1 ring-brand-border/30"
@@ -477,6 +486,7 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
                           items={item.children}
                           isChildActive={isChildActive}
                           handleInPageNavClick={handleInPageNavClick}
+                          stackLayout={Boolean(item.dropdownStackLinks)}
                         />
                       </li>
                     </ul>

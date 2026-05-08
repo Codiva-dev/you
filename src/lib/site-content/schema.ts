@@ -108,6 +108,7 @@ export const siteContentFileSchema = z
       })
       .optional(),
     homeCopyByLocale: z.any().optional(),
+    constructionCopyByLocale: z.any().optional(),
     propertyAdvisorByCatalogId: z.record(z.string(), z.string()).optional(),
     advisorNoWeekendAvailability: z.array(z.string().min(1)).optional(),
   });
@@ -216,6 +217,13 @@ function pruneSiteContent(input: z.infer<typeof siteContentFileSchema>): SiteCon
     const compact = JSON.parse(JSON.stringify(input.homeCopyByLocale)) as unknown;
     if (compact && typeof compact === "object" && Object.keys(compact as object).length > 0) {
       out.homeCopyByLocale = compact as SiteContentFile["homeCopyByLocale"];
+    }
+  }
+
+  if (input.constructionCopyByLocale != null && typeof input.constructionCopyByLocale === "object") {
+    const compact = JSON.parse(JSON.stringify(input.constructionCopyByLocale)) as unknown;
+    if (compact && typeof compact === "object" && Object.keys(compact as object).length > 0) {
+      out.constructionCopyByLocale = compact as SiteContentFile["constructionCopyByLocale"];
     }
   }
 

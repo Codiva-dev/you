@@ -5,6 +5,8 @@ export interface NavItem {
   label: string;
   href?: string;
   children?: readonly NavItem[];
+  /** Desktop: subenlaces en columna (p. ej. Nosotros). */
+  dropdownStackLinks?: boolean;
 }
 
 /** Hitos de la historia en «Nosotros» (timeline visual). */
@@ -125,6 +127,7 @@ export function marketingNav(locale: Locale): NavItem[] {
   return [
     {
       label: es ? "Nosotros" : "About",
+      dropdownStackLinks: true,
       children: [
         { href: `/nosotros${q}`, label: es ? "Nosotros" : "About us" },
         { href: `/nuestra-propuesta${q}`, label: es ? "Nuestra propuesta" : "Our proposal" },
