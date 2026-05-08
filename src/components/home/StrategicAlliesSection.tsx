@@ -7,12 +7,12 @@ interface StrategicAlliesSectionProps {
 }
 
 const ALLIES = [
-  { href: "https://suitable.com", src: "/marketing/ally-suitable.png", altKey: "suitableAlt" as const },
-  { href: "https://angula.com", src: "/marketing/ally-angula.png", altKey: "angulaAlt" as const },
+  { href: "https://suitable.mx", src: "/marketing/ally-suitable.svg", altKey: "suitableAlt" as const },
+  { href: "https://angula.com", src: "/marketing/ally-angula.svg", altKey: "angulaAlt" as const },
 ] as const;
 
 /**
- * Logos de aliados — fondo oscuro en los PNG; contenedor oscuro para integrarse con el landing.
+ * Logos de aliados (SVG en `/public/marketing/`) — contenedor oscuro si el arte lleva fondo oscuro.
  */
 export function StrategicAlliesSection({ copy }: StrategicAlliesSectionProps) {
   return (
@@ -34,7 +34,7 @@ export function StrategicAlliesSection({ copy }: StrategicAlliesSectionProps) {
 
         <ul className="mt-12 flex flex-wrap items-center justify-center gap-8 sm:gap-12 lg:gap-16">
           {ALLIES.map((ally) => (
-            <li key={ally.href}>
+            <li key={ally.src}>
               <a
                 href={ally.href}
                 target="_blank"
@@ -44,8 +44,9 @@ export function StrategicAlliesSection({ copy }: StrategicAlliesSectionProps) {
                 <Image
                   src={ally.src}
                   alt={copy[ally.altKey]}
-                  width={512}
-                  height={512}
+                  width={320}
+                  height={120}
+                  unoptimized
                   className="max-h-[4.5rem] w-auto max-w-full object-contain opacity-95 transition group-hover:opacity-100 sm:max-h-[5.25rem]"
                   sizes="(max-width: 640px) 160px, 200px"
                 />
