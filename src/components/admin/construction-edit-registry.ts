@@ -68,7 +68,6 @@ export const CONSTRUCTION_SECTION_EDIT_META: Record<string, ConstructionSectionE
     fields: [
       { path: "title", label: "Título ( pestaña / SEO )" },
       { path: "description", label: "Meta descripción" },
-      { path: "hero.eyebrow", label: "Antetítulo" },
       { path: "hero.titleLines", label: "Título · líneas (una por línea; cursiva = índice siguiente)", lines: true },
       { path: "hero.emphasisLineIndex", label: "Índice de línea en cursiva (0 = primera)", number: true },
       { path: "hero.description", label: "Párrafo bajo el título", multiline: true },
@@ -78,14 +77,6 @@ export const CONSTRUCTION_SECTION_EDIT_META: Record<string, ConstructionSectionE
       { path: "hero.badgeLabel", label: "Badge · leyenda" },
     ],
   },
-  constructionBrand: {
-    title: "Construcción · Puente de marca",
-    fields: [
-      { path: "brandBridge.realEstateLabel", label: "Píldora Real Estate" },
-      { path: "brandBridge.constructionLabel", label: "Píldora Construcción" },
-      { path: "brandBridge.caption", label: "Leyenda alineada a la derecha" },
-    ],
-  },
   constructionServices: {
     title: "Construcción · Servicios",
     fields: [
@@ -93,6 +84,7 @@ export const CONSTRUCTION_SECTION_EDIT_META: Record<string, ConstructionSectionE
       { path: "services.title", label: "Título de sección" },
       { path: "services.intro", label: "Introducción", multiline: true },
       { path: "services.flipCloseLabel", label: "Botón «volver» en reverso de tarjeta" },
+      { path: "services.flipDetailCta", label: "Texto del botón «ver detalle» en anverso" },
       ...serviceItemFields(6),
     ],
   },
@@ -122,6 +114,15 @@ export const CONSTRUCTION_SECTION_EDIT_META: Record<string, ConstructionSectionE
       { path: "differentiators.statValue", label: "Tarjeta flotante · valor (ej. 100%)" },
       { path: "differentiators.statCaption", label: "Tarjeta flotante · texto", multiline: true },
       ...diffItemFields(4),
+    ],
+  },
+  constructionClosing: {
+    title: "Construcción · Cierre (antes del pie)",
+    fields: [
+      { path: "closing.title", label: "Título" },
+      { path: "closing.lead", label: "Texto", multiline: true },
+      { path: "closing.contactCta", label: "Botón contacto" },
+      { path: "closing.portfolioCta", label: "Botón portafolio" },
     ],
   },
 };

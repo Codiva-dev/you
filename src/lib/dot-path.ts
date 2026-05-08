@@ -1,4 +1,4 @@
-/** Lectura / escritura en objetos JSON con rutas tipo `hero.eyebrow` o `services.items.0.title`. */
+/** Lectura / escritura en objetos JSON con rutas tipo `hero.titleLines` o `services.items.0.title`. */
 
 export function getByDotPath(obj: unknown, path: string): unknown {
   let cur: unknown = obj;
