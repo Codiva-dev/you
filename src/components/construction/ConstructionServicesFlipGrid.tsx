@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { ConstructionSectionHeader } from "@/components/construction/ConstructionSectionHeader";
 import { firstHashFragment } from "@/lib/browser-url";
 import type { ConstructionCopy } from "@/i18n/construction-page";
+import type { Locale } from "@/i18n/types";
 
 const FOCUS_RING =
   "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-accent";
@@ -50,27 +51,32 @@ function replaceUrlPathSearchOnly() {
   window.history.replaceState(window.history.state, "", next);
 }
 
-function replaceUrlHash(id: string) {
-  if (typeof window === "undefined") return;
-  const next = `${window.location.pathname}${window.location.search}#${id}`;
-  window.history.replaceState(window.history.state, "", next);
-}
-
 export function ConstructionServicesFlipGrid({
   sectionIntro,
   sectionLabel,
   sectionTitle,
   services,
+  locale,
 }: {
   sectionIntro: string;
   sectionLabel: string;
   sectionTitle: string;
   services: ConstructionCopy["services"];
+  locale: Locale;
 }) {
   const ids = useMemo(() => new Set(services.items.map((i) => i.id)), [services.items]);
   const [openId, setOpenId] = useState<string | null>(null);
   const reducedMotion = usePrefersReducedMotion();
-  const closeBtnRef = useRef<HTMLButtonElement | null>(null);
+
+  const cardAriaLabel = useCallback(
+    (title: string, expanded: boolean) => {
+      if (locale === "en") {
+        return expanded ? `${title} — click to return to summary` : `${title} — click to see full details`;
+      }
+      return expanded ? `${title} — pulsa para volver al resumen` : `${title} — pulsa para ver el detalle`;
+    },
+    [locale],
+  );
 
   const syncFromHash = useCallback(() => {
     const h = readServiceHash();
@@ -83,24 +89,30 @@ export function ConstructionServicesFlipGrid({
     return () => window.removeEventListener("hashchange", syncFromHash);
   }, [syncFromHash]);
 
-  useEffect(() => {
-    if (!openId) return;
-    const id = window.requestAnimationFrame(() => closeBtnRef.current?.focus());
-    return () => window.cancelAnimationFrame(id);
-  }, [openId]);
-
-  function openDetail(serviceId: string) {
-    setOpenId(serviceId);
-    replaceUrlHash(serviceId);
-    window.requestAnimationFrame(() => {
-      document.getElementById(serviceId)?.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    });
-  }
-
-  /** Cierra solo con estado en la tarjeta; limpia el fragmento para no reabrir al refrescar. */
+  /** Cierre: limpia hash (p. ej. ancla del menú) y estado. */
   function closeDetail() {
     setOpenId(null);
     replaceUrlPathSearchOnly();
+  }
+
+  /**
+   * Clic en ficha: alterna reverso. No escribe hash (eso queda para el menú).
+   * Si otra ficha está abierta, abre esta y limpia cualquier hash previo.
+   */
+  function handleCardActivate(serviceId: string) {
+    if (openId === serviceId) {
+      closeDetail();
+      return;
+    }
+    replaceUrlPathSearchOnly();
+    setOpenId(serviceId);
+  }
+
+  function onCardKeyDown(e: React.KeyboardEvent, serviceId: string) {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      handleCardActivate(serviceId);
+    }
   }
 
   return (
@@ -122,37 +134,27 @@ export function ConstructionServicesFlipGrid({
           {services.items.map((item, index) => {
             const expanded = openId === item.id;
             const num = String(index + 1).padStart(2, "0");
-            const detailBtnClass = `mt-auto inline-flex pt-6 text-left text-sm font-semibold text-brand-accent underline decoration-brand-accent/40 underline-offset-4 transition hover:decoration-brand-accent ${FOCUS_RING}`;
+            const interactiveSurface = `cursor-pointer select-none ${FOCUS_RING}`;
 
             if (reducedMotion) {
               return (
-                <li
-                  key={item.id}
-                  id={item.id}
-                  className="scroll-mt-28 rounded-sm border border-brand-border/80 bg-brand-bg p-6 shadow-sm ring-1 ring-brand-border/40 sm:p-8"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="font-heading text-lg font-semibold tracking-tight text-brand-text">{item.title}</h3>
-                    <span className="shrink-0 font-heading text-4xl leading-none text-brand-border tabular-nums">{num}</span>
+                <li key={item.id} id={item.id} className="scroll-mt-28">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={expanded}
+                    aria-label={cardAriaLabel(item.title, expanded)}
+                    onClick={() => handleCardActivate(item.id)}
+                    onKeyDown={(e) => onCardKeyDown(e, item.id)}
+                    className={`rounded-sm border border-brand-border/80 bg-brand-bg p-6 shadow-sm ring-1 ring-brand-border/40 sm:p-8 ${interactiveSurface}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <h3 className="font-heading text-lg font-semibold tracking-tight text-brand-text">{item.title}</h3>
+                      <span className="shrink-0 font-heading text-4xl leading-none text-brand-border tabular-nums">{num}</span>
+                    </div>
+                    <p className="mt-3 text-sm leading-relaxed text-brand-muted sm:text-base">{item.body}</p>
+                    {expanded ? <TagList tags={item.tags} variant="light" /> : null}
                   </div>
-                  <p className="mt-3 text-sm leading-relaxed text-brand-muted sm:text-base">{item.body}</p>
-                  {expanded ? (
-                    <>
-                      <TagList tags={item.tags} variant="light" />
-                      <button
-                        type="button"
-                        ref={expanded ? closeBtnRef : undefined}
-                        onClick={closeDetail}
-                        className={`mt-6 inline-flex items-center justify-center rounded-sm border border-brand-border bg-brand-bg px-6 py-2.5 text-sm font-semibold text-brand-text transition hover:bg-brand-surface ${FOCUS_RING}`}
-                      >
-                        {services.flipCloseLabel}
-                      </button>
-                    </>
-                  ) : (
-                    <button type="button" onClick={() => openDetail(item.id)} className={detailBtnClass}>
-                      {services.flipDetailCta}
-                    </button>
-                  )}
                 </li>
               );
             }
@@ -165,34 +167,35 @@ export function ConstructionServicesFlipGrid({
                   }`}
                 >
                   <div
-                    className="absolute inset-0 flex flex-col bg-brand-bg p-7 [backface-visibility:hidden] [transform:rotateY(0deg)] lg:p-9"
+                    role="button"
+                    tabIndex={expanded ? -1 : 0}
+                    aria-expanded={expanded}
+                    aria-label={cardAriaLabel(item.title, false)}
                     aria-hidden={expanded}
+                    onClick={() => handleCardActivate(item.id)}
+                    onKeyDown={(e) => !expanded && onCardKeyDown(e, item.id)}
+                    className={`absolute inset-0 flex flex-col bg-brand-bg p-7 [backface-visibility:hidden] [transform:rotateY(0deg)] lg:p-9 ${interactiveSurface}`}
                   >
                     <p className="ml-auto font-heading text-5xl leading-none text-brand-border tabular-nums">{num}</p>
                     <h3 className="clear-both -mt-2 font-heading text-lg font-semibold tracking-tight text-brand-text">{item.title}</h3>
                     <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-brand-muted sm:text-base">{item.body}</p>
-                    <button type="button" onClick={() => openDetail(item.id)} className={detailBtnClass}>
-                      {services.flipDetailCta}
-                    </button>
                   </div>
 
                   <div
-                    className="absolute inset-0 flex flex-col overflow-hidden bg-brand-accent-strong p-7 text-brand-white lg:p-9 [backface-visibility:hidden] [transform:rotateY(180deg)]"
+                    role="button"
+                    tabIndex={expanded ? 0 : -1}
+                    aria-expanded={expanded}
+                    aria-label={cardAriaLabel(item.title, true)}
                     aria-hidden={!expanded}
+                    onClick={() => handleCardActivate(item.id)}
+                    onKeyDown={(e) => expanded && onCardKeyDown(e, item.id)}
+                    className={`absolute inset-0 flex flex-col overflow-hidden bg-brand-accent-strong p-7 text-brand-white lg:p-9 [backface-visibility:hidden] [transform:rotateY(180deg)] ${interactiveSurface}`}
                   >
                     <h3 className="font-heading text-lg font-semibold text-white">{item.title}</h3>
                     <div className="mt-4 flex-1 overflow-y-auto pr-1 text-sm leading-relaxed text-white/85 sm:text-[15px]">
                       <p>{item.body}</p>
                       <TagList tags={item.tags} variant="dark" />
                     </div>
-                    <button
-                      type="button"
-                      ref={expanded ? closeBtnRef : undefined}
-                      onClick={closeDetail}
-                      className={`mt-4 shrink-0 self-start rounded-sm border border-white/35 bg-white/5 px-5 py-2.5 text-sm font-semibold text-white transition hover:border-white/55 hover:bg-white/10 ${FOCUS_RING}`}
-                    >
-                      {services.flipCloseLabel}
-                    </button>
                   </div>
                 </div>
               </li>

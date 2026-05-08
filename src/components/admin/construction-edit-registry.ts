@@ -83,8 +83,6 @@ export const CONSTRUCTION_SECTION_EDIT_META: Record<string, ConstructionSectionE
       { path: "services.sectionLabel", label: "Rótulo de sección" },
       { path: "services.title", label: "Título de sección" },
       { path: "services.intro", label: "Introducción", multiline: true },
-      { path: "services.flipCloseLabel", label: "Botón «volver» en reverso de tarjeta" },
-      { path: "services.flipDetailCta", label: "Texto del botón «ver detalle» en anverso" },
       ...serviceItemFields(6),
     ],
   },

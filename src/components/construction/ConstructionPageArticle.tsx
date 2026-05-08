@@ -36,7 +36,8 @@ export function ConstructionPageArticle({ copy, locale }: { copy: ConstructionCo
     <article className="border-b border-brand-border bg-brand-bg">
       <EditableSection sectionId="constructionHero" label="Editar hero">
         <section
-          className="relative overflow-hidden border-b border-brand-border bg-gradient-to-br from-brand-accent-strong via-[#2a3358] to-brand-you text-brand-white"
+          id="construccion-hero"
+          className="scroll-mt-28 relative overflow-hidden border-b border-brand-border bg-gradient-to-br from-brand-accent-strong via-[#2a3358] to-brand-you text-brand-white"
           aria-labelledby="construction-hero-heading"
         >
           <div
@@ -90,6 +91,7 @@ export function ConstructionPageArticle({ copy, locale }: { copy: ConstructionCo
           sectionLabel={copy.services.sectionLabel}
           sectionTitle={copy.services.title}
           services={copy.services}
+          locale={locale}
         />
       </EditableSection>
 

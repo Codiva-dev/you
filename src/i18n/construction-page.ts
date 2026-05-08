@@ -30,10 +30,6 @@ export interface ConstructionCopy {
     sectionLabel: string;
     title: string;
     intro: string;
-    /** Texto del botón en el reverso de la tarjeta (volver a la vista frontal). */
-    flipCloseLabel: string;
-    /** Enlace en el anverso para abrir detalle (accesible / sin animación 3D). */
-    flipDetailCta: string;
     items: readonly ConstructionServiceItem[];
   };
   process: {
@@ -84,8 +80,6 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       title: "Servicios de construcción integral",
       intro:
         "Cubrimos cada etapa del ciclo de vida de tu inmueble. Ya sea que partas de cero o necesites darle nueva vida a un espacio, tenemos el equipo y la experiencia para acompañarte.",
-      flipCloseLabel: "Volver",
-      flipDetailCta: "Ver detalle",
       items: [
         {
           id: "proyecto-construccion",
@@ -245,8 +239,6 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       title: "Full-service construction",
       intro:
         "We cover every stage of your property’s lifecycle. Whether you are starting from scratch or reinventing a space, we have the team and experience to guide you.",
-      flipCloseLabel: "Back",
-      flipDetailCta: "View details",
       items: [
         {
           id: "proyecto-construccion",
