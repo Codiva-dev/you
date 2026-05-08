@@ -17,7 +17,6 @@ export interface ConstructionCopy {
   title: string;
   description: string;
   hero: {
-    eyebrow: string;
     titleLines: readonly string[];
     /** Índice (0-based) de la línea en cursiva / énfasis. */
     emphasisLineIndex: number;
@@ -27,17 +26,14 @@ export interface ConstructionCopy {
     badgeValue: string;
     badgeLabel: string;
   };
-  brandBridge: {
-    realEstateLabel: string;
-    constructionLabel: string;
-    caption: string;
-  };
   services: {
     sectionLabel: string;
     title: string;
     intro: string;
     /** Texto del botón en el reverso de la tarjeta (volver a la vista frontal). */
     flipCloseLabel: string;
+    /** Enlace en el anverso para abrir detalle (accesible / sin animación 3D). */
+    flipDetailCta: string;
     items: readonly ConstructionServiceItem[];
   };
   process: {
@@ -59,6 +55,13 @@ export interface ConstructionCopy {
     statValue: string;
     statCaption: string;
   };
+  /** Franja final antes del pie — mismo ritmo que Nuestra propuesta / contacto. */
+  closing: {
+    title: string;
+    lead: string;
+    contactCta: string;
+    portfolioCta: string;
+  };
 }
 
 export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
@@ -67,7 +70,6 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
     description:
       "Proyecto y obra nueva, remodelación, supervisión, mantenimiento, renders y valuación — mismo equipo YOU.",
     hero: {
-      eyebrow: "YOU. Construcción",
       titleLines: ["Cada espacio,", "proyectado", "y construido", "para durar."],
       emphasisLineIndex: 1,
       description:
@@ -77,17 +79,13 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       badgeValue: "+18",
       badgeLabel: "años de trayectoria",
     },
-    brandBridge: {
-      realEstateLabel: "YOU. Real Estate",
-      constructionLabel: "YOU. Construcción",
-      caption: "Una empresa. Dos especialidades. El mismo equipo.",
-    },
     services: {
       sectionLabel: "Lo que hacemos",
       title: "Servicios de construcción integral",
       intro:
         "Cubrimos cada etapa del ciclo de vida de tu inmueble. Ya sea que partas de cero o necesites darle nueva vida a un espacio, tenemos el equipo y la experiencia para acompañarte.",
       flipCloseLabel: "Volver",
+      flipDetailCta: "Ver detalle",
       items: [
         {
           id: "proyecto-construccion",
@@ -221,13 +219,18 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       statValue: "100%",
       statCaption: "proyectos entregados en tiempo y forma",
     },
+    closing: {
+      title: "¿Siguiente paso?",
+      lead: "Cuéntanos tu proyecto o agenda una llamada. Respondemos con claridad y sin compromiso.",
+      contactCta: "Ir a contacto",
+      portfolioCta: "Ver portafolio",
+    },
   },
   en: {
     title: "YOU · Construction",
     description:
       "Design-build, remodeling, site supervision, maintenance, renders, and valuations — one YOU team.",
     hero: {
-      eyebrow: "YOU Construction",
       titleLines: ["Every space,", "designed", "and built", "to last."],
       emphasisLineIndex: 1,
       description:
@@ -237,17 +240,13 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       badgeValue: "18+",
       badgeLabel: "years of experience",
     },
-    brandBridge: {
-      realEstateLabel: "YOU Real Estate",
-      constructionLabel: "YOU Construction",
-      caption: "One company. Two specialties. The same team.",
-    },
     services: {
       sectionLabel: "What we do",
       title: "Full-service construction",
       intro:
         "We cover every stage of your property’s lifecycle. Whether you are starting from scratch or reinventing a space, we have the team and experience to guide you.",
       flipCloseLabel: "Back",
+      flipDetailCta: "View details",
       items: [
         {
           id: "proyecto-construccion",
@@ -380,6 +379,12 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       ],
       statValue: "100%",
       statCaption: "projects delivered on scope and schedule",
+    },
+    closing: {
+      title: "What’s next?",
+      lead: "Tell us about your project or schedule a call — we reply with clarity and no obligation.",
+      contactCta: "Go to contact",
+      portfolioCta: "View portfolio",
     },
   },
 };
