@@ -5,7 +5,7 @@ import { iconClasses } from "@/components/icons/SocialIcons";
 import { MARKETING_SOCIAL_LINKS } from "@/constants/marketing-social";
 import type { SiteContact } from "@/constants/site-contact";
 import { TEXT_LINK_INLINE } from "@/lib/link-styles";
-import { flattenNavItems, localeQuery, type HomeCopy, type NavItem } from "@/i18n/home";
+import { flattenNavItemsForFooter, localeQuery, type HomeCopy, type NavItem } from "@/i18n/home";
 import type { Locale } from "@/i18n/types";
 
 interface SiteFooterProps {
@@ -25,7 +25,7 @@ const FOOTER_ASIDE_LINK =
 export function SiteFooter({ locale, navItems, footerCopy, contact }: SiteFooterProps) {
   const q = localeQuery(locale);
   const proposalHref = `/nuestra-propuesta${q}`;
-  const flatNav = flattenNavItems(navItems).filter((x) => x.href !== proposalHref);
+  const flatNav = flattenNavItemsForFooter(navItems, locale).filter((x) => x.href !== proposalHref);
 
   return (
     <footer className="relative mt-auto border-t border-brand-border bg-gradient-to-b from-brand-surface/90 via-brand-bg to-brand-bg text-brand-text">

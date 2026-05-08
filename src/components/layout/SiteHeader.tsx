@@ -30,6 +30,135 @@ function scrollToSectionHash(hash: string) {
   document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function MobileNavNested({
+  items,
+  depth,
+  mobileLinkBase,
+  mobileLinkActive,
+  mobileLinkIdle,
+  isChildActive,
+  handleInPageNavClick,
+}: {
+  items: readonly NavItem[];
+  depth: number;
+  mobileLinkBase: string;
+  mobileLinkActive: string;
+  mobileLinkIdle: string;
+  isChildActive: (child: NavItem) => boolean;
+  handleInPageNavClick: (e: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
+}) {
+  return (
+    <ul
+      className={
+        depth === 0
+          ? "ml-2 space-y-0.5 border-l border-brand-border/45 pl-3"
+          : "ml-2 mt-0.5 space-y-0.5 border-l border-brand-border/35 pl-3"
+      }
+    >
+      {items.map((node) => {
+        if (node.href) {
+          const active = isChildActive(node);
+          return (
+            <li key={node.href}>
+              <Link
+                href={node.href}
+                scroll={false}
+                onClick={(e) => handleInPageNavClick(e, node.href!)}
+                aria-current={active ? "page" : undefined}
+                className={`${mobileLinkBase} ${active ? mobileLinkActive : mobileLinkIdle}`}
+              >
+                {node.label}
+              </Link>
+            </li>
+          );
+        }
+        if (node.children?.length) {
+          return (
+            <li key={node.label} className="space-y-1 pb-0.5">
+              <p className="px-3 pt-1 text-[10px] font-bold uppercase tracking-[0.12em] text-brand-subtle">{node.label}</p>
+              <MobileNavNested
+                items={node.children}
+                depth={depth + 1}
+                mobileLinkBase={mobileLinkBase}
+                mobileLinkActive={mobileLinkActive}
+                mobileLinkIdle={mobileLinkIdle}
+                isChildActive={isChildActive}
+                handleInPageNavClick={handleInPageNavClick}
+              />
+            </li>
+          );
+        }
+        return null;
+      })}
+    </ul>
+  );
+}
+
+function DesktopDropdownSections({
+  items,
+  isChildActive,
+  handleInPageNavClick,
+}: {
+  items: readonly NavItem[];
+  isChildActive: (child: NavItem) => boolean;
+  handleInPageNavClick: (e: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
+}) {
+  const linkClass = (subActive: boolean) =>
+    `mx-1 block rounded-lg px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-[0.08em] no-underline transition-colors ${
+      subActive ? "bg-brand-accent text-brand-white" : "text-brand-text hover:bg-brand-surface"
+    }`;
+
+  return (
+    <div className="flex max-h-[min(70vh,520px)] flex-col gap-4 overflow-y-auto px-2 py-2 sm:max-h-none sm:flex-row sm:gap-8 sm:overflow-visible sm:px-3 sm:py-3">
+      {items.map((node) => {
+        if (node.href) {
+          const subActive = isChildActive(node);
+          return (
+            <div key={node.href} className="min-w-[12rem] shrink-0">
+              <Link
+                role="menuitem"
+                href={node.href}
+                scroll={false}
+                onClick={(e) => handleInPageNavClick(e, node.href!)}
+                className={linkClass(subActive)}
+              >
+                {node.label}
+              </Link>
+            </div>
+          );
+        }
+        if (node.children?.length) {
+          return (
+            <div key={node.label} className="min-w-[12.5rem] shrink-0 sm:flex-1">
+              <p className="mb-1.5 px-4 pt-0.5 text-[10px] font-bold uppercase tracking-[0.14em] text-brand-subtle">{node.label}</p>
+              <ul className="space-y-0.5" role="group">
+                {node.children.map((leaf) => {
+                  if (!leaf.href) return null;
+                  const subActive = isChildActive(leaf);
+                  return (
+                    <li key={leaf.href} role="none">
+                      <Link
+                        role="menuitem"
+                        href={leaf.href}
+                        scroll={false}
+                        onClick={(e) => handleInPageNavClick(e, leaf.href!)}
+                        className={linkClass(subActive)}
+                      >
+                        {leaf.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          );
+        }
+        return null;
+      })}
+    </div>
+  );
+}
+
 /** Por encima de esto el nav puede ocultarse al bajar; histéresis suave con el umbral de “mostrar”. */
 const SCROLL_TOP_SHOW_PX = 48;
 const SCROLL_HIDE_BELOW_PX = 96;
@@ -161,6 +290,8 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
     if (navPath === "/equipo") return currentPath === "/equipo" || currentPath.startsWith("/equipo/");
     if (navPath === "/construccion") return currentPath === "/construccion" || currentPath.startsWith("/construccion/");
     if (navPath === "/nuestra-propuesta") return currentPath.startsWith("/nuestra-propuesta");
+    if (navPath.startsWith("/administracion")) return currentPath.startsWith("/administracion");
+    if (navPath.startsWith("/brokeraje")) return currentPath.startsWith("/brokeraje");
     return currentPath === navPath;
   }
 
@@ -229,25 +360,15 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
                   return (
                     <li key={item.label} className="space-y-1">
                       <p className="px-3 pt-1 text-[11px] font-bold uppercase tracking-[0.14em] text-brand-subtle">{item.label}</p>
-                      <ul className="ml-2 space-y-0.5 border-l border-brand-border/45 pl-3">
-                        {item.children.map((ch) => {
-                          if (!ch.href) return null;
-                          const active = isChildActive(ch);
-                          return (
-                            <li key={ch.href}>
-                              <Link
-                                href={ch.href}
-                                scroll={false}
-                                onClick={(e) => handleInPageNavClick(e, ch.href!)}
-                                aria-current={active ? "page" : undefined}
-                                className={`${mobileLinkBase} ${active ? mobileLinkActive : mobileLinkIdle}`}
-                              >
-                                {ch.label}
-                              </Link>
-                            </li>
-                          );
-                        })}
-                      </ul>
+                      <MobileNavNested
+                        items={item.children}
+                        depth={0}
+                        mobileLinkBase={mobileLinkBase}
+                        mobileLinkActive={mobileLinkActive}
+                        mobileLinkIdle={mobileLinkIdle}
+                        isChildActive={isChildActive}
+                        handleInPageNavClick={handleInPageNavClick}
+                      />
                     </li>
                   );
                 }
@@ -346,30 +467,17 @@ export function SiteHeader({ locale, navItems }: SiteHeaderProps) {
                     </button>
                     <ul
                       role="menu"
-                      className="pointer-events-none invisible absolute left-1/2 top-full z-[60] min-w-[13.5rem] -translate-x-1/2 pt-1 opacity-0 transition duration-150 group-focus-within/drop:pointer-events-auto group-focus-within/drop:visible group-focus-within/drop:opacity-100 group-hover/drop:pointer-events-auto group-hover/drop:visible group-hover/drop:opacity-100 motion-reduce:transition-none"
+                      className="pointer-events-none invisible absolute left-1/2 top-full z-[60] min-w-[16rem] max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-1 opacity-0 transition duration-150 group-focus-within/drop:pointer-events-auto group-focus-within/drop:visible group-focus-within/drop:opacity-100 group-hover/drop:pointer-events-auto group-hover/drop:visible group-hover/drop:opacity-100 motion-reduce:transition-none xl:min-w-[28rem]"
                     >
-                      <li className="rounded-xl border border-brand-border/80 bg-brand-bg py-1.5 shadow-[0_12px_40px_-16px_rgba(26,30,97,0.35)] ring-1 ring-brand-border/30" role="presentation">
-                        <ul className="space-y-0.5">
-                          {item.children.map((ch) => {
-                            if (!ch.href) return null;
-                            const subActive = isChildActive(ch);
-                            return (
-                              <li key={ch.href} role="none">
-                                <Link
-                                  role="menuitem"
-                                  href={ch.href}
-                                  scroll={false}
-                                  onClick={(e) => handleInPageNavClick(e, ch.href!)}
-                                  className={`mx-1 block rounded-lg px-4 py-2.5 text-left text-[12px] font-bold uppercase tracking-[0.08em] no-underline transition-colors ${
-                                    subActive ? "bg-brand-accent text-brand-white" : "text-brand-text hover:bg-brand-surface"
-                                  }`}
-                                >
-                                  {ch.label}
-                                </Link>
-                              </li>
-                            );
-                          })}
-                        </ul>
+                      <li
+                        className="rounded-xl border border-brand-border/80 bg-brand-bg shadow-[0_12px_40px_-16px_rgba(26,30,97,0.35)] ring-1 ring-brand-border/30"
+                        role="presentation"
+                      >
+                        <DesktopDropdownSections
+                          items={item.children}
+                          isChildActive={isChildActive}
+                          handleInPageNavClick={handleInPageNavClick}
+                        />
                       </li>
                     </ul>
                   </li>
