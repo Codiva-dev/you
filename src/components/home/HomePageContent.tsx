@@ -6,6 +6,7 @@ import { FeaturedPropertiesSection } from "@/components/home/FeaturedPropertiesS
 import { HeroSection } from "@/components/home/HeroSection";
 import { LandingCatalogMapSection } from "@/components/home/LandingCatalogMapSection";
 import { OfficeSearchSection } from "@/components/home/OfficeSearchSection";
+import { StrategicAlliesSection } from "@/components/home/StrategicAlliesSection";
 import { VirtualToursSection } from "@/components/home/VirtualToursSection";
 import { ZonesSection } from "@/components/home/ZonesSection";
 import { EditableSection } from "@/components/admin/editable-section";
@@ -67,6 +68,10 @@ export function HomePageContent({
 
       <EditableSection sectionId="virtualTours" label="Editar">
         <VirtualToursSection copy={copy.virtualTours} contactHref={contactHref} embedUrl={tourEmbed} />
+      </EditableSection>
+
+      <EditableSection sectionId="strategicAllies" label="Editar">
+        <StrategicAlliesSection copy={copy.strategicAllies} />
       </EditableSection>
 
       <EditableSection sectionId="offices" label="Editar">
