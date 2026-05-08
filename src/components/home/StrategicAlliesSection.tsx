@@ -12,7 +12,8 @@ const ALLIES = [
 ] as const;
 
 /**
- * Logos de aliados (SVG en `/public/marketing/`) — contenedor oscuro si el arte lleva fondo oscuro.
+ * Logos en SVG/PNG con alpha: el enlace no lleva fondo opaco, para que la transparencia
+ * se funda con `bg-brand-bg` de la sección (antes `bg-neutral-950` “rellenaba” los huecos).
  */
 export function StrategicAlliesSection({ copy }: StrategicAlliesSectionProps) {
   return (
@@ -39,7 +40,7 @@ export function StrategicAlliesSection({ copy }: StrategicAlliesSectionProps) {
                 href={ally.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex h-32 w-44 items-center justify-center rounded-sm border border-white/10 bg-neutral-950 px-6 py-5 shadow-[0_8px_28px_-12px_rgba(0,0,0,0.45)] transition hover:border-brand-accent/35 hover:shadow-[0_12px_36px_-14px_rgba(26,30,97,0.35)] sm:h-36 sm:w-52 sm:px-8"
+                className="group flex h-32 w-44 items-center justify-center rounded-sm border border-brand-border/80 bg-transparent px-6 py-5 shadow-sm transition hover:border-brand-accent/40 hover:shadow-md sm:h-36 sm:w-52 sm:px-8"
               >
                 <Image
                   src={ally.src}
@@ -47,7 +48,7 @@ export function StrategicAlliesSection({ copy }: StrategicAlliesSectionProps) {
                   width={320}
                   height={120}
                   unoptimized
-                  className="max-h-[4.5rem] w-auto max-w-full object-contain opacity-95 transition group-hover:opacity-100 sm:max-h-[5.25rem]"
+                  className="max-h-[4.5rem] w-auto max-w-full object-contain transition sm:max-h-[5.25rem]"
                   sizes="(max-width: 640px) 160px, 200px"
                 />
               </a>
