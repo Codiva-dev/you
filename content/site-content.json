@@ -43,16 +43,6 @@
       },
       "imageSrc": "/team/blanca-cepeda.png",
       "email": "b.cepeda@yousoluciones.com"
-    },
-    {
-      "id": "jean-claude-martell",
-      "name": "Jean Claude Martell",
-      "role": {
-        "es": "Broker especializado",
-        "en": "Specialized broker"
-      },
-      "imageSrc": "/team/jean-claude-martell.png",
-      "email": "j.martell@yousoluciones.com"
     }
   ],
   "featuredCatalogIds": [
