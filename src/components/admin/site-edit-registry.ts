@@ -71,6 +71,15 @@ export const SECTION_EDIT_META: Record<string, { title: string; fields: SectionF
       { section: "virtualTours", key: "cta", label: "CTA" },
     ],
   },
+  strategicAllies: {
+    title: "Aliados estratégicos",
+    fields: [
+      { section: "strategicAllies", key: "title", label: "Título" },
+      { section: "strategicAllies", key: "subtitle", label: "Subtítulo", multiline: true },
+      { section: "strategicAllies", key: "suitableAlt", label: "Texto alternativo logo Suitable (accesibilidad)" },
+      { section: "strategicAllies", key: "angulaAlt", label: "Texto alternativo logo Angula (accesibilidad)" },
+    ],
+  },
   owner: {
     title: "CTA propietarios",
     fields: [
