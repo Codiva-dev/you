@@ -73,13 +73,6 @@ export interface HomeCopy {
     description: string;
     cta: string;
   };
-  /** Logos de aliados en el landing (SVG en public; suitable.mx, angula.com). */
-  strategicAllies: {
-    title: string;
-    subtitle: string;
-    suitableAlt: string;
-    angulaAlt: string;
-  };
   owner: {
     title: string;
     cta: string;
@@ -289,12 +282,6 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
         "Recorridos virtuales para conocer propiedades con mayor detalle antes de visitarlas.",
       cta: "Ver tours virtuales",
     },
-    strategicAllies: {
-      title: "Aliados estratégicos",
-      subtitle: "Colaboramos con equipos especializados para ampliar el valor que te ofrecemos.",
-      suitableAlt: "Suitable — suitable.mx",
-      angulaAlt: "Angula — angula.com",
-    },
     owner: {
       title: "¿Quieres vender o rentar tu propiedad?",
       cta: "Da clic aquí",
@@ -414,12 +401,6 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       description:
         "Virtual walkthroughs to explore properties in greater detail before your visit.",
       cta: "View virtual tours",
-    },
-    strategicAllies: {
-      title: "Strategic allies",
-      subtitle: "We partner with specialized teams to extend the value we bring to you.",
-      suitableAlt: "Suitable — suitable.mx",
-      angulaAlt: "Angula — angula.com",
     },
     owner: {
       title: "Do you want to sell or rent your property?",
