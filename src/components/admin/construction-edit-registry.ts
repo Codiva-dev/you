@@ -44,6 +44,7 @@ function portfolioItemFields(count: number): ConstructionEditField[] {
       { path: `portfolio.items.${i}.typeLabel`, label: `Proyecto ${n} · tipo` },
       { path: `portfolio.items.${i}.name`, label: `Proyecto ${n} · nombre` },
       { path: `portfolio.items.${i}.location`, label: `Proyecto ${n} · ubicación` },
+      { path: `portfolio.items.${i}.imageSrc`, label: `Proyecto ${n} · imagen (/public/…)` },
     );
   }
   return out;
@@ -75,6 +76,8 @@ export const CONSTRUCTION_SECTION_EDIT_META: Record<string, ConstructionSectionE
       { path: "hero.secondaryCta", label: "Botón secundario (texto)" },
       { path: "hero.badgeValue", label: "Badge · valor (ej. +18)" },
       { path: "hero.badgeLabel", label: "Badge · leyenda" },
+      { path: "hero.imageSrc", label: "Imagen hero (/public/…)" },
+      { path: "hero.imageAlt", label: "Imagen hero · texto alternativo" },
     ],
   },
   constructionServices: {
@@ -111,6 +114,8 @@ export const CONSTRUCTION_SECTION_EDIT_META: Record<string, ConstructionSectionE
       { path: "differentiators.title", label: "Título" },
       { path: "differentiators.statValue", label: "Tarjeta flotante · valor (ej. 100%)" },
       { path: "differentiators.statCaption", label: "Tarjeta flotante · texto", multiline: true },
+      { path: "differentiators.imageSrc", label: "Imagen lateral (/public/…)" },
+      { path: "differentiators.imageAlt", label: "Imagen lateral · texto alternativo" },
       ...diffItemFields(4),
     ],
   },
