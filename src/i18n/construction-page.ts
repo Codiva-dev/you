@@ -11,6 +11,7 @@ export interface ConstructionPortfolioItem {
   typeLabel: string;
   name: string;
   location: string;
+  imageSrc: string;
 }
 
 export interface ConstructionCopy {
@@ -25,6 +26,8 @@ export interface ConstructionCopy {
     secondaryCta: string;
     badgeValue: string;
     badgeLabel: string;
+    imageSrc: string;
+    imageAlt: string;
   };
   services: {
     sectionLabel: string;
@@ -50,6 +53,8 @@ export interface ConstructionCopy {
     items: readonly { title: string; body: string }[];
     statValue: string;
     statCaption: string;
+    imageSrc: string;
+    imageAlt: string;
   };
   /** Franja final antes del pie — mismo ritmo que Nuestra propuesta / contacto. */
   closing: {
@@ -74,6 +79,8 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       secondaryCta: "Ver portafolio",
       badgeValue: "+18",
       badgeLabel: "años de trayectoria",
+      imageSrc: "/marketing/construction/construction-hero.png",
+      imageAlt: "Proyecto de construcción residencial contemporánea en obra",
     },
     services: {
       sectionLabel: "Lo que hacemos",
@@ -163,26 +170,31 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
           typeLabel: "Residencial · Obra nueva",
           name: "Casa habitación — Bosque Real",
           location: "Huixquilucan, Estado de México",
+          imageSrc: "/marketing/construction/portfolio-bosque-real.png",
         },
         {
           typeLabel: "Corporativo · Remodelación",
           name: "Oficinas coworking — Polanco",
           location: "Miguel Hidalgo, CDMX",
+          imageSrc: "/marketing/construction/portfolio-coworking-polanco.png",
         },
         {
           typeLabel: "Comercial · Obra nueva",
           name: "Cafetería — Santa Fe",
           location: "Álvaro Obregón, CDMX",
+          imageSrc: "/marketing/construction/portfolio-cafe-santa-fe.png",
         },
         {
           typeLabel: "Residencial · Interiorismo",
           name: "Departamento — Lomas",
           location: "Miguel Hidalgo, CDMX",
+          imageSrc: "/marketing/construction/portfolio-departamento-lomas.png",
         },
         {
           typeLabel: "Corporativo · Supervisión",
           name: "Torre de oficinas — Interlomas",
           location: "Huixquilucan, Estado de México",
+          imageSrc: "/marketing/construction/portfolio-torre-interlomas.png",
         },
       ],
     },
@@ -212,6 +224,8 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       ],
       statValue: "100%",
       statCaption: "proyectos entregados en tiempo y forma",
+      imageSrc: "/marketing/construction/construction-differentiators.png",
+      imageAlt: "Planos arquitectónicos y supervisión técnica de obra",
     },
     closing: {
       title: "¿Siguiente paso?",
@@ -233,6 +247,8 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       secondaryCta: "View portfolio",
       badgeValue: "18+",
       badgeLabel: "years of experience",
+      imageSrc: "/marketing/construction/construction-hero.png",
+      imageAlt: "Contemporary residential construction project in progress",
     },
     services: {
       sectionLabel: "What we do",
@@ -322,26 +338,31 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
           typeLabel: "Residential · New build",
           name: "Single-family home — Bosque Real",
           location: "Huixquilucan, State of Mexico",
+          imageSrc: "/marketing/construction/portfolio-bosque-real.png",
         },
         {
           typeLabel: "Corporate · Renovation",
           name: "Coworking offices — Polanco",
           location: "Miguel Hidalgo, Mexico City",
+          imageSrc: "/marketing/construction/portfolio-coworking-polanco.png",
         },
         {
           typeLabel: "Commercial · New build",
           name: "Café — Santa Fe",
           location: "Álvaro Obregón, Mexico City",
+          imageSrc: "/marketing/construction/portfolio-cafe-santa-fe.png",
         },
         {
           typeLabel: "Residential · Interiors",
           name: "Apartment — Lomas",
           location: "Miguel Hidalgo, Mexico City",
+          imageSrc: "/marketing/construction/portfolio-departamento-lomas.png",
         },
         {
           typeLabel: "Corporate · Supervision",
           name: "Office tower — Interlomas",
           location: "Huixquilucan, State of Mexico",
+          imageSrc: "/marketing/construction/portfolio-torre-interlomas.png",
         },
       ],
     },
@@ -371,6 +392,8 @@ export const CONSTRUCTION_COPY: Record<Locale, ConstructionCopy> = {
       ],
       statValue: "100%",
       statCaption: "projects delivered on scope and schedule",
+      imageSrc: "/marketing/construction/construction-differentiators.png",
+      imageAlt: "Architectural plans and technical construction oversight",
     },
     closing: {
       title: "What’s next?",

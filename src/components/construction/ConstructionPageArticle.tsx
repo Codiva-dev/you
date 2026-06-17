@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { EditableSection } from "@/components/admin/editable-section";
@@ -18,14 +19,6 @@ const BTN_SECONDARY_LIGHT =
 
 const BTN_SECONDARY_ON_DARK =
   `inline-flex min-h-[2.75rem] items-center justify-center rounded-sm border border-white/40 bg-white/10 px-8 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 ${FOCUS_RING}`;
-
-const PORTFOLIO_GRADIENTS = [
-  "from-brand-accent-strong via-brand-accent to-brand-accent-strong",
-  "from-slate-400 via-slate-500 to-slate-600",
-  "from-stone-400 via-stone-500 to-stone-600",
-  "from-neutral-400 via-neutral-500 to-neutral-600",
-  "from-brand-accent-strong via-[#3d4a6b] to-brand-accent-strong",
-] as const;
 
 export function ConstructionPageArticle({ copy, locale }: { copy: ConstructionCopy; locale: Locale }) {
   const q = localeQuery(locale);
@@ -75,7 +68,19 @@ export function ConstructionPageArticle({ copy, locale }: { copy: ConstructionCo
               </div>
             </div>
             <div className="relative hidden min-h-[280px] bg-brand-surface lg:block">
-              <div className="absolute inset-0 bg-gradient-to-br from-brand-border via-brand-muted/40 to-brand-accent-strong/90" />
+              {copy.hero.imageSrc ? (
+                <Image
+                  src={copy.hero.imageSrc}
+                  alt={copy.hero.imageAlt}
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="50vw"
+                />
+              ) : (
+                <div className="absolute inset-0 bg-gradient-to-br from-brand-border via-brand-muted/40 to-brand-accent-strong/90" />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-brand-accent-strong/50 via-brand-accent-strong/10 to-transparent" />
               <div className="absolute bottom-8 left-0 rounded-sm border border-white/15 bg-brand-accent px-6 py-4 text-brand-accent-strong shadow-lg">
                 <p className="font-heading text-3xl font-bold leading-none">{copy.hero.badgeValue}</p>
                 <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.14em]">{copy.hero.badgeLabel}</p>
@@ -140,15 +145,32 @@ export function ConstructionPageArticle({ copy, locale }: { copy: ConstructionCo
               {copy.portfolio.items.map((item, i) => {
                 const span = i === 0 ? "lg:col-span-7" : i === 1 ? "lg:col-span-5" : "lg:col-span-4";
                 const aspect = i === 0 ? "aspect-[16/9]" : i === 1 ? "aspect-[4/3]" : "aspect-[4/3]";
-                const grad = PORTFOLIO_GRADIENTS[i % PORTFOLIO_GRADIENTS.length];
+                const sizes =
+                  i === 0
+                    ? "(max-width: 1024px) 100vw, 58vw"
+                    : i === 1
+                      ? "(max-width: 1024px) 100vw, 42vw"
+                      : "(max-width: 1024px) 100vw, 33vw";
                 return (
                   <article
                     key={item.name}
                     className={`group overflow-hidden rounded-sm border border-brand-border/70 bg-brand-bg shadow-sm ring-1 ring-brand-border/35 transition-shadow duration-300 hover:shadow-md ${span}`}
                   >
                     <div
-                      className={`relative ${aspect} overflow-hidden bg-gradient-to-br ${grad} transition duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
-                    />
+                      className={`relative ${aspect} overflow-hidden bg-brand-surface transition duration-500 ease-out group-hover:scale-[1.02] motion-reduce:transition-none motion-reduce:group-hover:scale-100`}
+                    >
+                      {item.imageSrc ? (
+                        <Image
+                          src={item.imageSrc}
+                          alt={item.name}
+                          fill
+                          className="object-cover"
+                          sizes={sizes}
+                        />
+                      ) : (
+                        <div className="absolute inset-0 bg-gradient-to-br from-brand-accent-strong via-brand-accent to-brand-accent-strong" />
+                      )}
+                    </div>
                     <div className="border-t border-brand-border/60 px-5 py-4">
                       <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-brand-accent">{item.typeLabel}</p>
                       <p className="mt-1 font-heading text-[15px] font-semibold tracking-tight text-brand-text">{item.name}</p>
@@ -187,7 +209,19 @@ export function ConstructionPageArticle({ copy, locale }: { copy: ConstructionCo
               </ul>
             </div>
             <div className="relative mx-auto flex w-full max-w-md items-stretch lg:mx-0 lg:max-w-none">
-              <div className="aspect-[3/4] w-full rounded-2xl border border-brand-border/50 bg-gradient-to-br from-brand-accent-strong to-brand-you/90 shadow-inner ring-1 ring-brand-border/30" />
+              <div className="relative aspect-[3/4] w-full overflow-hidden rounded-2xl border border-brand-border/50 bg-brand-surface shadow-inner ring-1 ring-brand-border/30">
+                {copy.differentiators.imageSrc ? (
+                  <Image
+                    src={copy.differentiators.imageSrc}
+                    alt={copy.differentiators.imageAlt}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                  />
+                ) : (
+                  <div className="absolute inset-0 bg-gradient-to-br from-brand-accent-strong to-brand-you/90" />
+                )}
+              </div>
               <div className="absolute -bottom-4 -right-2 max-w-[200px] rounded-sm border border-brand-accent/40 bg-brand-accent px-5 py-5 text-brand-accent-strong shadow-lg sm:-right-4">
                 <p className="font-heading text-3xl font-bold leading-none">{copy.differentiators.statValue}</p>
                 <p className="mt-2 text-[11px] font-medium leading-snug">{copy.differentiators.statCaption}</p>
