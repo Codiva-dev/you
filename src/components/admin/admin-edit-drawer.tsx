@@ -122,22 +122,20 @@ export function AdminEditDrawer() {
     return meta?.title ?? "Editar";
   }, [active, meta, constructionMeta]);
 
-  if (!ctx || !active) return null;
-
-  const edit = ctx;
-
   const tryClose = useCallback(() => {
+    if (!ctx) return;
     if (!draftTouchedRef.current) {
-      edit.closeDrawer();
+      ctx.closeDrawer();
       return;
     }
     if (window.confirm("¿Cerrar sin aplicar los cambios de este bloque?")) {
       draftTouchedRef.current = false;
-      edit.closeDrawer();
+      ctx.closeDrawer();
     }
-  }, [edit]);
+  }, [ctx]);
 
   useEffect(() => {
+    if (!active) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       e.preventDefault();
@@ -145,7 +143,11 @@ export function AdminEditDrawer() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [tryClose]);
+  }, [active, tryClose]);
+
+  if (!ctx || !active) return null;
+
+  const edit = ctx;
 
   function markDraftTouched() {
     draftTouchedRef.current = true;
