@@ -107,6 +107,8 @@ export const SECTION_EDIT_META: Record<string, { title: string; fields: SectionF
       { section: "footer", key: "proposalLinkLabel", label: "Enlace · Nuestra propuesta" },
       { section: "footer", key: "termsLinkLabel", label: "Enlace · Términos" },
       { section: "footer", key: "privacyLinkLabel", label: "Enlace · Privacidad" },
+      { section: "footer", key: "affiliationLabel", label: "Afiliación · Etiqueta" },
+      { section: "footer", key: "affiliationName", label: "Afiliación · Nombre" },
     ],
   },
 };

@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import { withYouWordmark } from "@/components/brand/you-wordmark";
@@ -83,11 +84,27 @@ export function SiteFooter({ locale, navItems, footerCopy, contact }: SiteFooter
           </nav>
         </div>
 
-        <div className="flex flex-col gap-4 border-t border-brand-border/80 pt-10 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[11px] uppercase tracking-[0.16em] text-brand-subtle">
+        <div className="flex flex-col items-center gap-6 border-t border-brand-border/80 pt-10 text-center sm:grid sm:grid-cols-[1fr_auto_1fr] sm:items-center sm:gap-4 sm:text-left">
+          <p className="text-[11px] uppercase tracking-[0.16em] text-brand-subtle sm:justify-self-start">
             {withYouWordmark(`© ${new Date().getFullYear()} YOU Soluciones Inmobiliarias. ${footerCopy.copyright}`)}
           </p>
-          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-brand-muted">CDMX · México</p>
+          <div className="order-first flex items-center gap-3 sm:order-none sm:justify-self-center">
+            <Image
+              src="/affiliations/gizp.png"
+              width={256}
+              height={256}
+              sizes="48px"
+              alt={footerCopy.affiliationName}
+              className="h-12 w-12 shrink-0 object-contain"
+            />
+            <div className="text-left">
+              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-subtle">
+                {footerCopy.affiliationLabel}
+              </p>
+              <p className="mt-0.5 text-[13px] font-semibold leading-snug text-brand-text">{footerCopy.affiliationName}</p>
+            </div>
+          </div>
+          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-brand-muted sm:justify-self-end">CDMX · México</p>
         </div>
 
         <div className="border-t border-brand-border/60 pt-8 text-center">
