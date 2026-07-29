@@ -1,9 +1,21 @@
 "use client";
 
-import { CatalogPropertiesMap } from "@/components/propiedades/CatalogPropertiesMap";
+import dynamic from "next/dynamic";
+
 import type { CatalogProperty } from "@/data/catalog-properties";
 import { CATALOG_PAGE_COPY } from "@/i18n/marketing-pages";
 import type { Locale } from "@/i18n/types";
+
+/** Leaflet toca `window` al evaluarse: el mapa solo puede cargar en cliente. */
+const CatalogPropertiesMap = dynamic(
+  () => import("@/components/propiedades/CatalogPropertiesMap").then((m) => m.CatalogPropertiesMap),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="h-[min(420px,55vh)] min-h-[280px] w-full rounded-2xl border border-brand-border/70 bg-brand-surface/30" />
+    ),
+  },
+);
 
 /**
  * Mapa del catálogo en inicio — mismo componente que el listado, sin filtros.

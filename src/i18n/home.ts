@@ -108,6 +108,8 @@ export interface HomeCopy {
     proposalLinkLabel: string;
     termsLinkLabel: string;
     privacyLinkLabel: string;
+    affiliationLabel: string;
+    affiliationName: string;
   };
 }
 
@@ -315,6 +317,8 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       proposalLinkLabel: "Nuestra propuesta",
       termsLinkLabel: "Términos y condiciones",
       privacyLinkLabel: "Aviso de privacidad",
+      affiliationLabel: "Afiliados a",
+      affiliationName: "Grupo Inmobiliario Zona Poniente",
     },
   },
   en: {
@@ -434,6 +438,8 @@ export const HOME_COPY: Record<Locale, HomeCopy> = {
       proposalLinkLabel: "Our proposal",
       termsLinkLabel: "Terms & conditions",
       privacyLinkLabel: "Privacy notice",
+      affiliationLabel: "Affiliated with",
+      affiliationName: "Grupo Inmobiliario Zona Poniente",
     },
   },
 };
